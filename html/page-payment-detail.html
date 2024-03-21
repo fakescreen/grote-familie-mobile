@@ -1,0 +1,61 @@
+    <img class="w-8 fixed top-11 left-5" src="images/arrow-left.svg" alt="bank" @click="currentPage = 'page1';">
+
+    <div 
+        @click="showModal = false"
+        x-bind:class="{'translate-y-[-50%]': animateOnPage3, 'translate-y-0': !animateOnPage3}"
+        class="transition-transform duration-[800ms] backdrop-blur-md text-white/10 grow grid gap-2 grid-cols-2 rounded-3xl border-2 border-white/10 shadow-2xl p-2 pl-6  pb-6"
+    >
+        <div class="self-center col-span-2 text-xl font-semibold">Banking Card.</div>
+        <div><img class="w-20" src="images/logo-transparent.png" alt="bank"></div>
+        <div class="pt-6">PERSONAL</div><div class="col-span-2 pt-6">VALID UNTIL</div><div></div>
+        <div class="col-span-3 text-lg font-medium">1234 4321 1234 4321</div>
+    </div>
+    
+    <div class="absolute bottom-0 left-0 right-0 bg-slate-200 backdrop-filter backdrop-blur-lg py-6">
+        <div class="flex justify-around items-center">
+            <img class="w-8" src="images/icons/home-04.svg" alt="tab">
+            <img class="w-8" src="images/icons/bank-note-01.svg" alt="tab" @click="showModal = true">
+            <img class="w-8" src="images/icons/piggy-bank-02.svg" alt="tab">
+            <img class="w-8" src="images/icons/credit-card-02.svg" alt="tab">
+        </div>
+    </div>
+
+        <!-- Modal Card -->
+    <div
+        x-show="showModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="transform translate-y-full"
+        x-transition:enter-end="transform translate-y-0"
+        x-transition:leave="transition ease-in-out duration-300"
+        x-transition:leave-start="transform translate-y-0"
+        x-transition:leave-end="transform translate-y-full"
+        class="w-full max-w-md mx-auto absolute bottom-0 rounded-t-3xl bg-white shadow-xl overflow-hidden p-3"
+        style="height: 64%;"
+    >
+        <div class="p-1 mx-16 rounded bg-sky-100" @click="showModal = false"></div>
+        
+        <div class="flex px-3 py-8 gap-3 items-center">
+            <img class="size-20" src="images/logo.png" alt="bank">
+            <div>
+                <div class="text-sky-900 font-medium text-lg leading-tight">Direct debit</div>
+                <div class="text-sm text-sky-700">Today</div>
+                <div class="text-sm text-sky-700">Receiving money</div>
+            </div>
+        </div>
+
+        <div class="gap-4 grid px-12 text-sky-700">
+            <div class="col-span-3 pb-6">
+                <strong class="text-sky-900 font-bold text-5xl">1.000</strong><span class="text-sky-900 text-3xl font-light">,00 EUR</span>
+                <div class="italic text-sm pt-1">1BT2540 18457290 SEPA</div>
+            </div>
+            
+            <div class="place-self-center"><img class="w-8 " src="images/icons/receipt.svg"></div>
+            <div class="text-lg">Save as receipt</div>
+            <div class="place-self-center"><img class="w-8" src="images/icons/chevron-right.svg"></div>
+            
+            <div class="place-self-center"><img class="w-8" src="images/icons/bank-note-01-l.svg"></div>
+            <div class="text-lg">Category</div>
+            <div class="place-self-center"><img class="w-8" src="images/icons/chevron-right.svg"></div>
+
+        </div>
+    </div>

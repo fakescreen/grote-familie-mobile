@@ -1,0 +1,17 @@
+{
+  "name": "fakescreen-banking-app",
+  "version": "1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i css/tailwind.css -o css/build.css --minify",
+    "build": "npm run build:css",
+    "dev": "tailwindcss -i css/tailwind.css -o css/build.css --minify && vite"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.17",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "vite": "^5.1.0"
+  }
+}

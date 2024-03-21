@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(/fonts/Roboto-Bold.ttf) format('ttf');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 200;
+        font-display: swap;
+        src: url(/fonts/Roboto-Light.ttf) format('ttf');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url(/fonts/Roboto-Medium.ttf) format('ttf');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url(/fonts/Roboto-Regular.ttf) format('ttf');
+    }
+}
+
+.ping-big-gradient {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: 8px;
+    border-radius: 28px;
+    background: linear-gradient(-38deg, #3713C9, #37B3F9, #00DF74);
+}
+
+.ping-big-gradient .inner-big {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 25px;
+}

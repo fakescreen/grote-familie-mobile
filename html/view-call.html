@@ -1,0 +1,55 @@
+<div x-data="{action: $store.app.packages[packageSet]}">
+    <div 
+        class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-80" 
+        :style="action.avatar? `background-image: url(${action.avatar});`: `background-image: linear-gradient(to bottom, #666666, #1a1a1a);`"
+    ></div>
+
+
+<!-- Call Area -->
+<div class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
+    
+    <div x-show="action.avatar" class="relative flex justify-center items-center">
+        <svg class="absolute w-32 h-32 animate-ping opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="64" cy="64" r="64" fill="white"/>
+        </svg>
+        <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
+            <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32">
+        </div>
+    </div>
+    
+    <div x-text="action.opponent" class="mt-6 text-white font-bold text-4xl px-4">
+    </div>
+    <div class="mt-1 text-white/40 text-xl px-4">
+        Mobile
+    </div>
+</div>
+
+<!-- Footer Bar -->
+<div class="fixed bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
+    
+    <!-- SVG icons container -->
+    <svg width="108" height="108" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="54" cy="54" r="48" fill="#2CD948"/>
+        <circle cx="54" cy="54" r="51" stroke="white" stroke-opacity="0.2" stroke-width="6"/>
+        <path d="M38.25 36H47.25L51.75 47.25L46.125 50.625C48.5347 55.5109 52.4891 59.4653 57.375 61.875L60.75 56.25L72 60.75V69.75C72 70.9435 71.5259 72.0881 70.682 72.932C69.8381 73.7759 68.6935 74.25 67.5 74.25C58.7233 73.7166 50.4453 69.9896 44.2279 63.7721C38.0104 57.5547 34.2834 49.2767 33.75 40.5C33.75 39.3065 34.2241 38.1619 35.068 37.318C35.9119 36.4741 37.0565 36 38.25 36Z" fill="white"/>
+    </svg>
+
+    <!-- Central alement -->
+    <div class="mt-56 flex flex-col items-center space-y-6">
+        <div class="text-white/40 text-lg font-medium ">Options</div>
+        <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
+    </div>
+
+    <!-- SVG icons container -->
+    <svg width="96" height="117" viewBox="0 0 96 117" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="59" r="32" fill="#F10404"/>
+        <circle cx="48" cy="59" r="34" stroke="white" stroke-opacity="0.2" stroke-width="4"/>
+        <path d="M63.9099 60.0607L59.6673 64.3033L52.2427 61.1213L53.3033 56.8787C49.8641 55.7113 46.1359 55.7113 42.6967 56.8787L43.7574 61.1213L36.3328 64.3033L32.0901 60.0607C31.5275 59.498 31.2114 58.735 31.2114 57.9393C31.2114 57.1437 31.5275 56.3806 32.0901 55.818C36.4789 51.9321 42.1381 49.7867 48 49.7867C53.8619 49.7867 59.5211 51.9321 63.9099 55.818C64.4725 56.3806 64.7886 57.1437 64.7886 57.9393C64.7886 58.735 64.4725 59.498 63.9099 60.0607Z" fill="white"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M47.4734 0.595506C47.8129 0.468165 48.1871 0.468165 48.5267 0.595506L56.5267 3.59551C57.3024 3.88639 57.6954 4.751 57.4045 5.52669C57.1137 6.30237 56.249 6.69537 55.4734 6.40449L48 3.602L40.5267 6.40449C39.751 6.69537 38.8864 6.30237 38.5955 5.52669C38.3047 4.751 38.6977 3.88639 39.4734 3.59551L47.4734 0.595506Z" fill="white" fill-opacity="0.5"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M47.4734 116.404C47.8129 116.532 48.1871 116.532 48.5267 116.404L56.5267 113.404C57.3024 113.114 57.6954 112.249 57.4045 111.473C57.1137 110.698 56.249 110.305 55.4734 110.596L48 113.398L40.5267 110.596C39.751 110.305 38.8864 110.698 38.5955 111.473C38.3047 112.249 38.6977 113.114 39.4734 113.404L47.4734 116.404Z" fill="white" fill-opacity="0.5"/>
+    </svg>
+        
+</div>
+
+
+</div>
