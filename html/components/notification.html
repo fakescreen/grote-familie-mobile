@@ -1,0 +1,21 @@
+<!-- notification.html -->
+
+<div x-data="{notification: $store.notifications.list[packageSet]}"
+    class="w-full bg-white bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between"
+    style="box-shadow: 0 0 0 2px rgba(0,0,0, .2);"
+>
+    <div class="flex space-x-3 items-center">
+        <!-- Left-side image -->
+        <div class="border-cyan-500 border rounded-full p-1">
+            <img :src="notification.avatar" alt="Profile" class="rounded-full" style="width: 48px; height: 48px;">
+        </div>
+        
+        <!-- Two lines of text -->
+        <div class="flex-1 min-w-0">
+            <div class="font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="`From ${notification.opponent}`"></div>
+            <div class="text-gray-700 dark:text-gray-200 text-base truncate whitespace-nowrap" x-text="notification.text"></div>
+        </div>
+    </div>
+    <!-- Right-side image -->
+    <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md" style="width: 36px; height: 36px;">
+</div>

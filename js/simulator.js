@@ -23,7 +23,7 @@ document.addEventListener('alpine:init', () => {
    // Use mock data when required
    if(!window.location.href.includes("scene")) 
    {
-    var message = {"id":"1","autoStart": true,"deviceName":"2nd iPhone","background":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fbackground-3.jpg-1710871538400?alt=media&token=aa1b13c5-442b-4991-97be-3c5e4cbac2f8","mode":"light","i18n":"en","nickname":"Jay","actions":[{"info":"From Miss K.","opponent":"Miss K.","type":"call","interval":3,"segment":"incoming","avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_creative_grungy_instagram_avatar_made_by_a_teenag_09488974-5646-4f02-af95-3c13981e58d5.png-1710854365795?alt=media&token=6a13883e-f8fb-436d-8eb7-b87a4ef32dc9"},{"info":"I don't know","type":"notification","segment":"messages","avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544","interval":2,"opponent":"Jazz","text":"I don't know"},{"type":"external","info":"Redirect","segment":"figma"},{"clickable":true,"type":"keypad","keypad":"911","info":"Leading action"},{"segment":"outgoing","info":"To 911","timeout":10,"opponent":"Unknown","type":"call","keypad":"911"}],"title":"Scene 1","deviceId":"1","init":"lockscreen","ref":"POC"};
+    var message = mock;
     window.postMessage(JSON.stringify(message), window.location.origin);
    }
 });
@@ -34,6 +34,12 @@ document.addEventListener('htmx:afterSwap', (event) => {
     {
         //Alpine.initTree(event.detail.target);
     }
+});
+
+// Listen for action tick
+window.addEventListener('scenario:nextAction', function(event) {
+    flowState.action++;
+    triggerAction(flowState.actions, flowState.action);
 });
 
 /*
@@ -68,16 +74,23 @@ function triggerAction(actions, n) {
     nextAction = actions[++n];
     
 
-    if(['sleep', 'ping', 'lockscreen', 'homescreen', 'call'].includes(action.type)) {
+    if(['sleep', 'ping', 'lockscreen', 'homescreen', 'call', 'special', 'external', 'contact', 'keypad'].includes(action.type)) {
+        
         Alpine.store('app').updateCurrentPage(action.type, action);
         pingBack(action.id);
+
+        // External target
+        if(action.segment=="prototype" && action.target) {
+
+            console.log(`Attempt to open ${action.target}://#`);
+            window.open(`${action.target}://#`, '_blank');
+        }
     }
     else if(action.type == "notification"){
         Alpine.store('notifications').addNotification(action);
     }
 
     if(nextAction && nextAction.interval) {
-        
         
         flowState.lastTimeout = setTimeout(() => {
             triggerAction(actions, n);
@@ -131,3 +144,123 @@ function pingBack(actionId) {
         actionId: actionId
     }, "*");
 }
+
+// Font size adjustments
+document.addEventListener('alpine:init', () => {
+    Alpine.data('autoFontSize', function () {
+        return {
+            fontSize: 64, // Initial large font size
+            init() {
+                this.$nextTick(() => { // Ensures DOM is fully ready
+                    this.adjustFontSize();
+                });
+
+                this.$watch('action.typedKeypad', () => {
+                    
+                    this.adjustFontSize();
+                });
+            },
+            adjustFontSize() {
+                const maxWidth = this.$refs.numDisplayContainer.offsetWidth - 80;
+                while (this.$refs.numDisplay.scrollWidth > maxWidth && this.fontSize > 10) {
+                    this.fontSize--;
+                    this.$refs.numDisplay.style.fontSize = this.fontSize + 'px';
+                }
+            }
+        }
+    });
+});
+
+// Example data
+const mock = {
+    "autoStart": true,
+    "id":"1",
+    "init":"sleep", 
+    "opponent":"Unknown",
+    "title":"Scene 1",
+    "ping":{"rewind":true},
+    "background":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fwallpaper-1.jpg-1710926800188?alt=media&token=1ecda510-f911-4116-99fd-58a0d94b55e9",
+    "actions":[
+        {
+            "clickable": true,
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            
+            "firstname": "Jamie",
+            "id":"contact-0",
+            "name": "Laster",
+            "nickname": "Jazz",
+            "phone": "-",
+            "type": "contact",
+            "interval": 1
+        },
+        {
+            "id":"keypad-0",
+            "keypad": "0476858168",
+            "type": "keypad",
+            "interval": 200
+        },
+        
+        {
+            "id":"1",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            "opponent":"Father",
+            "type":"call",
+            "interval":40,
+            "info":"From Father",
+            "segment":"incoming",
+            "timeout": "20",
+            "ongoing": false,
+            "sos": false
+        },{
+            "info":"I don't know what to say...",
+            "id":"j2TX5y3beDOJiWJQ63Zb",
+            "type":"notification",
+            "segment":"email",
+            "text":"I don't know what to say...",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            "opponent":"Jazz",
+            "interval":1
+        },{
+            "info":"U do not know me",
+            "interval":1,
+            "text":"U do not know me",
+            "segment":"messages",
+            "id":"YiK1d68BK8W6dSsAP8Pt",
+            "type":"notification",
+            "timeout":5
+        },{
+            "keypad":"911",
+            "type":"keypad",
+            "info":"Leading action",
+            "id":"keypad-3",
+            "clickable":true
+        },{
+            "timeout":10,
+            "segment":"outgoing",
+            "keypad":"911",
+            "info":"To 911",
+            "type":"call",
+            "id":"c8d6NkvV2iS3CnI1KafL",
+            "interval":0
+        },{
+            "interval":0,
+            "type":"external",
+            "segment":"figma",
+            "id":"TLiTcGo2NNDvX5YOFlPS",
+            "info":"Redirect"
+        },{
+            "type":"call",
+            "interval":0,
+            "id":"4SJiSR5aXCIVk5lemD0f",
+            "info":"From Unknown",
+            "segment":"incoming"
+        }
+    ],
+    "forceClick":false,
+    "nickname":"D Jay",
+    "i18n":"en",
+    "mode":"light",
+    "deviceRef":{},
+    "timestamp":{},
+    "ref":"POC"
+};
