@@ -116,20 +116,20 @@
     <div x-show="action.segment == `incoming`" class="fixed bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         
         <!-- SVG icons container -->
-        <svg width="108" height="108" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="108" height="108" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="acceptCall()">
             <circle cx="54" cy="54" r="48" fill="#2CD948"/>
             <circle cx="54" cy="54" r="51" stroke="white" stroke-opacity="0.2" stroke-width="6"/>
             <path d="M38.25 36H47.25L51.75 47.25L46.125 50.625C48.5347 55.5109 52.4891 59.4653 57.375 61.875L60.75 56.25L72 60.75V69.75C72 70.9435 71.5259 72.0881 70.682 72.932C69.8381 73.7759 68.6935 74.25 67.5 74.25C58.7233 73.7166 50.4453 69.9896 44.2279 63.7721C38.0104 57.5547 34.2834 49.2767 33.75 40.5C33.75 39.3065 34.2241 38.1619 35.068 37.318C35.9119 36.4741 37.0565 36 38.25 36Z" fill="white"/>
         </svg>
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="mt-56 flex flex-col items-center space-y-6">
             <div class="text-white/40 text-lg font-medium ">Options</div>
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
 
         <!-- SVG icons container -->
-        <svg width="96" height="117" viewBox="0 0 96 117" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="96" height="117" viewBox="0 0 96 117" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="endCall()">
             <circle cx="48" cy="59" r="32" fill="#F10404"/>
             <circle cx="48" cy="59" r="34" stroke="white" stroke-opacity="0.2" stroke-width="4"/>
             <path d="M63.9099 60.0607L59.6673 64.3033L52.2427 61.1213L53.3033 56.8787C49.8641 55.7113 46.1359 55.7113 42.6967 56.8787L43.7574 61.1213L36.3328 64.3033L32.0901 60.0607C31.5275 59.498 31.2114 58.735 31.2114 57.9393C31.2114 57.1437 31.5275 56.3806 32.0901 55.818C36.4789 51.9321 42.1381 49.7867 48 49.7867C53.8619 49.7867 59.5211 51.9321 63.9099 55.818C64.4725 56.3806 64.7886 57.1437 64.7886 57.9393C64.7886 58.735 64.4725 59.498 63.9099 60.0607Z" fill="white"/>
@@ -143,7 +143,7 @@
     <div x-show="action.segment == `outgoing` && !action.sos" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         
         <!-- SVG icons container -->
-        <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="endCall()">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
             <circle cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
             <path d="M170.228 153.465L164.368 159.324L154.114 154.93L155.579 149.07C150.829 147.458 145.681 147.458 140.931 149.07L142.396 154.93L132.142 159.324L126.282 153.465C125.505 152.688 125.069 151.634 125.069 150.535C125.069 149.436 125.505 148.382 126.282 147.605C132.344 142.239 140.159 139.276 148.255 139.276C156.351 139.276 164.166 142.239 170.228 147.605C171.005 148.382 171.441 149.436 171.441 150.535C171.441 151.634 171.005 152.688 170.228 153.465Z" fill="white" fill-opacity="0.9"/>
@@ -169,7 +169,7 @@
             <path d="M145.417 44.9167H148.583C149.003 44.9167 149.406 45.0835 149.703 45.3804C150 45.6773 150.167 46.0801 150.167 46.5V49.6667C150.167 50.0866 150 50.4893 149.703 50.7863C149.406 51.0832 149.003 51.25 148.583 51.25H145.417C144.997 51.25 144.594 51.0832 144.297 50.7863C144 50.4893 143.833 50.0866 143.833 49.6667V46.5C143.833 46.0801 144 45.6773 144.297 45.3804C144.594 45.0835 144.997 44.9167 145.417 44.9167Z" fill="white" fill-opacity="0.2"/>
         </svg>
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
@@ -205,7 +205,7 @@
             <path d="M145.417 44.9167H148.583C149.003 44.9167 149.406 45.0835 149.703 45.3804C150 45.6773 150.167 46.0801 150.167 46.5V49.6667C150.167 50.0866 150 50.4893 149.703 50.7863C149.406 51.0832 149.003 51.25 148.583 51.25H145.417C144.997 51.25 144.594 51.0832 144.297 50.7863C144 50.4893 143.833 50.0866 143.833 49.6667V46.5C143.833 46.0801 144 45.6773 144.297 45.3804C144.594 45.0835 144.997 44.9167 145.417 44.9167Z" fill="white" fill-opacity="0.9"/>
         </svg>
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
@@ -239,7 +239,7 @@
         </svg>
             
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="flex flex-col items-center space-y-6" style="margin-top: 28%">
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
@@ -249,7 +249,7 @@
     <div x-show="action.segment == `missed`" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         
         <!-- SVG icons container -->
-        <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="initiateCall()">
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
             <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>
             <circle cx="35" cy="35" r="33.5" stroke="white" stroke-opacity="0.12" stroke-width="3"/>
@@ -268,7 +268,7 @@
             <path d="M133.359 21.625H140.297L143.766 30.2969L139.43 32.8984C141.287 36.6647 144.335 39.7129 148.102 41.5703L150.703 37.2344L159.375 40.7031V47.6406C159.375 48.5606 159.01 49.4429 158.359 50.0934C157.709 50.7439 156.826 51.1094 155.906 51.1094C149.141 50.6982 142.76 47.8253 137.967 43.0327C133.175 38.24 130.302 31.8591 129.891 25.0938C129.891 24.1738 130.256 23.2915 130.907 22.641C131.557 21.9905 132.439 21.625 133.359 21.625Z" fill="white" fill-opacity="0.9"/>
         </svg>
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="flex flex-col items-center space-y-6" style="margin-top: 28%">
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
@@ -328,7 +328,7 @@
         </svg>
         </div>
 
-        <!-- Central alement -->
+        <!-- Central element -->
         <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
@@ -395,6 +395,21 @@
             Alpine.store('app').patchCurrent('segment', 'ended');
         }, 
         Number(call_script.timeout) * 1000);
+    }
+
+    function acceptCall() {
+        Alpine.store('app').patchCurrent('segment', 'outgoing');
+        Alpine.store('app').patchCurrent('ongoing', true);
+    }
+
+    function endCall() {
+        Alpine.store('app').patchCurrent('segment', 'ended');
+        Alpine.store('app').patchCurrent('ongoing', false);
+    }
+
+    function initiateCall() {
+        Alpine.store('app').patchCurrent('segment', 'outgoing');
+        Alpine.store('app').patchCurrent('ongoing', false);
     }
 
 </script>

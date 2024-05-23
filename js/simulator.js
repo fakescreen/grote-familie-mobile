@@ -51,7 +51,8 @@ document.addEventListener('alpine:init', () => {
 
 // Listen for action tick
 window.addEventListener('scenario:nextAction', function() {
-
+    
+    if(flowState.action < 0) flowState.action = 0;
     triggerAction(++flowState.action);
 });
 
@@ -64,6 +65,8 @@ function triggerAction(n) {
     if(!action) return;
 
     pingBack(n);
+    
+    flowState.action = n;
     nextAction = flowState.actions[++n];
 
     if(action.type == "notification"){
