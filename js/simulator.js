@@ -1,84 +1,77 @@
 /*
+    Flow State
+*/
+var flowState = {
+    action: -1,
+    actions: [],
+    lastTimeout: null,
+    init: null
+}
+
+/*
     Event Listeners
 */
 document.addEventListener('alpine:init', () => {
 
     // Listen for messages from parent window
     window.addEventListener('message', (event) => {
+        const message = event.data;
 
-        const message = (typeof event.data == 'string')? JSON.parse(event.data): event.data;
-        
+        console.log(message)
+
         if(message.id) {
-            Alpine.store('app').updateCurrentPage(message.init, message);
+
             flowState.init = message;
-            // Run scenario
-            if(message.autoStart) scenario(message.actions);
-            else flowState.actions = message.actions;
-        } else {
-            // Controller overrides
-            controller(message);
-        }
+            flowState.actions = message.actions;
+
+            if(message.init != "action") {
+                Alpine.store('app').updateCurrentPage(message.init, message);
+            }
+            
+            if(message.autoStart || message.init == "action") triggerAction(0);
+
+        } else controller(message.ping);
     });
 
    // Use mock data when required
    if(!window.location.href.includes("scene")) 
    {
     var message = mock;
-    window.postMessage(JSON.stringify(message), window.location.origin);
+    //window.postMessage(JSON.stringify(message), window.location.origin);
    }
 });
 
 // Reactivity after component load
-document.addEventListener('htmx:afterSwap', (event) => {
+/*document.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail.target.id === 'pageA' || event.detail.target.id === 'pageB')
     {
         //Alpine.initTree(event.detail.target);
     }
-});
+});*/
 
 // Listen for action tick
-window.addEventListener('scenario:nextAction', function(event) {
-    flowState.action++;
-    triggerAction(flowState.actions, flowState.action);
+window.addEventListener('scenario:nextAction', function() {
+
+    triggerAction(++flowState.action);
 });
 
 /*
     Simulator functions
 */
+function triggerAction(n) {
 
-var flowState = {
-    action: 0,
-    actions: [],
-    lastTimeout: null,
-    init: null
-}
+    action = flowState.actions[n];
+    if(!action) return;
 
-// Run Scenario from manifest
-function scenario(actions) {
-    flowState.actions = actions;
+    pingBack(n);
+    nextAction = flowState.actions[++n];
 
-    // Handle first interval
-    first = actions[0];
-    if(first && first.interval) {
-
-        flowState.lastTimeout = setTimeout(() => {
-            triggerAction(flowState.actions, 0);
-        }, first.interval*1000);
+    if(action.type == "notification"){
+        Alpine.store('notifications').addNotification(action);
     }
-}
-
-function triggerAction(actions, n) {
-
-    if(!actions.length > n) return null;
-    action = actions[n];
-    nextAction = actions[++n];
-    
-
-    if(['sleep', 'ping', 'lockscreen', 'homescreen', 'call', 'special', 'external', 'contact', 'keypad'].includes(action.type)) {
-        
+    else {
         Alpine.store('app').updateCurrentPage(action.type, action);
-        pingBack(action.id);
-
+        
         // External target
         if(action.segment=="prototype" && action.target) {
 
@@ -86,54 +79,58 @@ function triggerAction(actions, n) {
             window.open(`${action.target}://#`, '_blank');
         }
     }
-    else if(action.type == "notification"){
-        Alpine.store('notifications').addNotification(action);
-    }
 
     if(nextAction && nextAction.interval) {
         
         flowState.lastTimeout = setTimeout(() => {
-            triggerAction(actions, n);
+            triggerAction(n);
         }, nextAction.interval*1000);
     }
 }
 
+function negotiateInterval(n) {
+    action = flowState.actions[n];
+
+    if(action && action.interval) {
+
+        flowState.lastTimeout = setTimeout(() => {
+            triggerAction(n);
+        }, action.interval*1000);
+
+        return true;
+    } 
+    else return false;
+}
+
 // Receive scenario update from Controller
-function controller(event) {
-    // Start Play
-    if(event.startPlay && flowState.actions) {
-        scenario(flowState.actions);
+function controller(ping) {
+    if(!flowState.actions) return;
+    
+    // Handle first interval 
+    if(ping.startPlay) negotiateInterval(0);
+
+    // Play-Pause
+    else if(ping.index === undefined) {
+
+        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
+        if(ping.playing) {
+            triggered = negotiateInterval(++flowState.action);
+            if(!triggered) triggerAction(flowState.action);
+        }
     }
 
     // Jump to Action
-    else if(event.forceAction) {
-        if(flowState.lastTimeout) {
-            clearTimeout(flowState.lastTimeout);
-        }
-        triggerAction(flowState.actions, event.index);
+    else if(ping.playing) {
+        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
+        triggerAction(ping.index);
     }
 
-    // Rewind and Pause
-    else if(event.rewind) {
-        
-        if(flowState.lastTimeout) {
-            clearTimeout(flowState.lastTimeout);
-        }
-        flowState.action = 0;
+    // Reset
+    else if(ping.index === 0) {
         Alpine.store('app').updateCurrentPage(flowState.init.init, flowState.init);
-        Alpine.store('notifications').list = [];
-    }
+        Alpine.store('notifications').clearNotifications();
 
-    // Forward and Pause
-    else if(event.forward) {
-        
-        if(flowState.lastTimeout) {
-            clearTimeout(flowState.lastTimeout);
-        }
-        flowState.action = flowState.actions.length-1;
-        triggerAction(flowState.actions, flowState.action);
-        
-        Alpine.store('notifications').list = [];
+        flowState.action = -1;
     }
 }
 

@@ -115,9 +115,10 @@ document.addEventListener('alpine:init', () => {
         addNotification: function(item) {
             if (item) {
                 this.list.unshift(item);
-                pingBack(item.id);
             }
-            
+        },
+        clearNotifications: function() {
+            this.list = [];
         }
     });
 });
