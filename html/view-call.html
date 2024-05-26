@@ -116,10 +116,11 @@
     <div x-show="action.segment == `incoming`" class="fixed bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         
         <!-- SVG icons container -->
-        <svg width="108" height="108" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="acceptCall()">
-            <circle cx="54" cy="54" r="48" fill="#2CD948"/>
-            <circle cx="54" cy="54" r="51" stroke="white" stroke-opacity="0.2" stroke-width="6"/>
-            <path d="M38.25 36H47.25L51.75 47.25L46.125 50.625C48.5347 55.5109 52.4891 59.4653 57.375 61.875L60.75 56.25L72 60.75V69.75C72 70.9435 71.5259 72.0881 70.682 72.932C69.8381 73.7759 68.6935 74.25 67.5 74.25C58.7233 73.7166 50.4453 69.9896 44.2279 63.7721C38.0104 57.5547 34.2834 49.2767 33.75 40.5C33.75 39.3065 34.2241 38.1619 35.068 37.318C35.9119 36.4741 37.0565 36 38.25 36Z" fill="white"/>
+        <svg width="136" height="136" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="acceptCall()">
+            
+            <circle class="opacity-20" :class="{'animate-svg-ping': !action.avatar}" cx="68" cy="68" r="54" fill="white" />
+            <circle cx="68" cy="68" r="48" fill="#2CD948"/>
+            <path d="M52.25 50H61.25L65.75 61.25L60.125 64.625C62.5347 69.5109 66.4891 73.4653 71.375 75.875L74.75 70.25L86 74.75V83.75C86 84.9435 85.5259 86.0881 84.682 86.932C83.8381 87.7759 82.6935 88.25 81.5 88.25C72.7233 87.7166 64.4453 83.9896 58.2279 77.7721C52.0104 71.5547 48.2834 63.2767 47.75 54.5C47.75 53.3065 48.2241 52.1619 49.068 51.318C49.9119 50.4741 51.0565 50 52.25 50Z" fill="white" fill-opacity="0.9"/>
         </svg>
 
         <!-- Central element -->
@@ -145,7 +146,7 @@
         <!-- SVG icons container -->
         <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="endCall()">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
-            <circle cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
+            <circle :class="{'animate-pulse': !action.avatar}" cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
             <path d="M170.228 153.465L164.368 159.324L154.114 154.93L155.579 149.07C150.829 147.458 145.681 147.458 140.931 149.07L142.396 154.93L132.142 159.324L126.282 153.465C125.505 152.688 125.069 151.634 125.069 150.535C125.069 149.436 125.505 148.382 126.282 147.605C132.344 142.239 140.159 139.276 148.255 139.276C156.351 139.276 164.166 142.239 170.228 147.605C171.005 148.382 171.441 149.436 171.441 150.535C171.441 151.634 171.005 152.688 170.228 153.465Z" fill="white" fill-opacity="0.9"/>
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
             <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>

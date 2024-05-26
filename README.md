@@ -4,12 +4,17 @@ Simulator HTMX views for PropOS
 ## Stack
 App is hand-crafted with HTMX, Alpine.js and Tailwind CSS.
 
+### Installation
+Install the dependencies globally to keep the node_modules folder minimal.
+```npm install -g vite tailwindcss concurrently```
+
+### Run
 Interestingly, only the CSS needs building.
-Building for dev and deploy:
+Building and watching for dev:
 
-```npm run dev```
+```yarn```
 
-```npx tailwindcss -i ./css/tailwind.css -o ./css/build.css --watch```
+For convenience, it already minifies for build, no additional `build` required.
 
 ## Production
 App is built with Le Million and SUGA in mind.

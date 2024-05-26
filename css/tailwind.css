@@ -8,28 +8,28 @@
         font-style: normal;
         font-weight: 700;
         font-display: swap;
-        src: url(/fonts/Roboto-Bold.ttf) format('ttf');
+        src: url(../fonts/Roboto-Bold.ttf) format('truetype');
     }
     @font-face {
         font-family: 'Roboto';
         font-style: normal;
         font-weight: 200;
         font-display: swap;
-        src: url(/fonts/Roboto-Light.ttf) format('ttf');
+        src: url(../fonts/Roboto-Light.ttf) format('truetype');
     }
     @font-face {
         font-family: 'Roboto';
         font-style: normal;
         font-weight: 500;
         font-display: swap;
-        src: url(/fonts/Roboto-Medium.ttf) format('ttf');
+        src: url(../fonts/Roboto-Medium.ttf) format('truetype');
     }
     @font-face {
         font-family: 'Roboto';
         font-style: normal;
         font-weight: 400;
         font-display: swap;
-        src: url(/fonts/Roboto-Regular.ttf) format('ttf');
+        src: url(../fonts/Roboto-Regular.ttf) format('truetype');
     }
 }
 
@@ -55,17 +55,6 @@
 
 /* Transitions 
 */
-@keyframes slideAndFade {
-    0% {
-        opacity: 0;
-        transform: translateY(-100%);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 @keyframes fadeOut {
     0% {
         opacity: 1;
@@ -74,6 +63,17 @@
     100% {
         opacity: 0;
         transform: translateY(25%);
+    }
+}
+
+@keyframes slideAndFade {
+    0% {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
@@ -90,4 +90,27 @@
   
 .animate-slow-ping {
     animation: slow-ping 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes slow-ping {
+    50% {
+      opacity: .2;
+      transform: scale(1.3);
+    }
+  }
+  
+.animate-slow-ping {
+    animation: slow-ping 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes svg-ping {
+    50% {
+      opacity: .4;
+      transform: scale(1.24);
+    }
+  }
+  
+.animate-svg-ping {
+    animation: svg-ping 2s ease-out infinite;
+    transform-origin: center;
 }

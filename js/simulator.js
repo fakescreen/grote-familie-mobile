@@ -22,6 +22,7 @@ document.addEventListener('alpine:init', () => {
         if(message.id) {
 
             flowState.init = message;
+            flowState.action = -1;
             flowState.actions = message.actions;
 
             if(message.init != "action") {
