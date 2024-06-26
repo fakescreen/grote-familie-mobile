@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'media',
+  darkMode: 'selector',
   content: [
     "./**/*.{html,js}",
     "./index.html"
@@ -10,9 +10,22 @@ module.exports = {
       fontFamily: {
         sans: ['Roboto', 'sans-serif'],
       },
+      spacing: {
+        '4.5': '1.125rem',
+      },
+      backgroundImage: {
+        'view-default': 'linear-gradient(to bottom, #666666, #1a1a1a)',
+      },
+      boxShadow: {
+        notification: '0 0 0 2px rgba(0,0,0, .2)',
+        notificationDark: '0 2px 3px -2px rgba(255,255,255, .2)',
+        modal: '0 4px 64px rgba(0, 0, 0, 0.24)'
+      },
       screens: {
-        'max-h-740': {'raw': '(max-height: 740px)'}
-      }
+        'max-h-740': {'raw': '(max-height: 740px)'},
+        'se': {'raw': '(max-height: 700px)'},
+        'x': {'raw': '(min-height:701px; max-height: 740px)'}
+      },
     },
   },
   plugins: [],

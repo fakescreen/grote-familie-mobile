@@ -1,82 +1,42 @@
-<div x-data="{action: $store.app.packages[packageSet]}">
-
-    <div x-show="![`missed`, `ended`, `emergency`].includes(action.segment)" 
-        class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-80" 
-        :style="action.avatar? `background-image: url(${action.avatar});`: `background-image: linear-gradient(to bottom, #666666, #1a1a1a);`"
+<div x-data="{ action: $store.app.currentData, 
+    matrix: {
+        incoming: {bo: 'opacity-80', ma: 'bg-white', sub: 'Mobile', ss:'text-xl'},
+        outgoing: {bo: 'opacity-80', ma: 'bg-white', sub: 'Calling...', ss:'text-3xl'},
+        ongoing: {bo: 'opacity-80', ma: 'bg-white', sub: 'Connected', ss:'text-xl'},
+        ended: {bo: 'opacity-25', ma: 'bg-black', sub: 'Call Ended', ss:'text-3xl'},
+        missed: {bo: 'opacity-25', ma: 'bg-black', sub: 'Missed', ss:'text-3xl'},
+        emergency: {bo: 'opacity-25', ma: 'bg-white', sub: 'Emergency', ss:'text-3xl'}
+}}">
+    
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl bg-view-default"
+        :class="matrix[action.segment].bo"
+        :style="action.avatar || action.background? `background-image: url(${action.avatar || action.background });`:''"  
     ></div>
-    <div x-show="[`missed`, `ended`].includes(action.segment)"
-        class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-25" 
-        :style="action.avatar? `background-image: url(${action.avatar});`: `background-image: linear-gradient(to bottom, #666666, #1a1a1a);`"
-    ></div>
-    <div x-show="action.sos"
-        class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-25" 
-        :style="action.background? `background-image: url(${action.background});`: `background-image: linear-gradient(to bottom, #666666, #1a1a1a);`"
-    ></div>
-
-    <!-- Call Area - Incoming -->
-    <div x-show="action.segment == `incoming`" class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
+    
+    <!-- Main Area -->
+    <div x-show="!action.sos" class="fixed top-1/4 se:top-24 left-6 right-6 flex flex-col justify-center items-center"
+        :class="{
+            'mt-16': !action.avatar,
+            'opacity-50': 'ended' == action.segment
+        }">
 
         <div x-show="action.avatar" class="relative flex justify-center items-center">
-            <svg class="absolute w-32 h-32 animate-ping opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="absolute w-32 h-32 opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg"
+                :class="{
+                    'animate-ping': 'incoming' == action.segment, 
+                    'animate-slow-ping': 'outgoing' == action.segment
+            }">
                 <circle cx="64" cy="64" r="64" fill="white"/>
             </svg>
-            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
+            <div class="z-10 bg-opacity-80 p-1 rounded-full"
+                :class="matrix[action.segment].ma">
                 <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
             </div>
         </div>
         
-        <div x-text="action.opponent || `Unknown`" class="mt-6 text-white font-bold text-4xl px-4"></div>
-        <div class="mt-1 text-white/40 text-xl px-4">
-            Mobile
-        </div>
-    </div>
-
-    <!-- Call Area - Outgoing -->
-    <div x-show="action.segment == `outgoing` && !action.sos && !action.ongoing" class="fixed top-0 left-0 bottom-48 flex flex-col justify-center items-center w-full ">
-
-        <div x-show="action.avatar" class="relative flex justify-center items-center">
-            <svg class="absolute w-32 h-32 animate-slow-ping opacity-50" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="64" cy="64" r="64" fill="white"/>
-            </svg>
-            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
-                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
-            </div>
-        </div>
-        
-        <div x-text="action.opponent || `Unknown`" class="text-white font-bold text-4xl px-4" style="margin-top: 6%"></div>
-        <div class="mt-1 text-white/80 font-normal text-3xl px-4">
-            Calling...
-        </div>
-    </div>
-
-    <!-- Call Area - Ongoing -->
-    <div x-show="action.segment == `outgoing` && action.ongoing" class="fixed top-0 left-0 bottom-48 flex flex-col justify-center items-center w-full ">
-
-        <div x-show="action.avatar" class="relative flex justify-center items-center">
-            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
-                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
-            </div>
-        </div>
-        
-        <div x-text="action.opponent || `Unknown`" class="text-white font-bold text-4xl px-4" style="margin-top: 6%"></div>
-        <div class="mt-1 text-white/40 text-xl px-4">
-            Connected
-        </div>
-    </div>
-
-    <!-- Call Area - Ended -->
-    <div x-show="action.segment == `ended`" class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
-
-        <div x-show="action.avatar" class="relative flex justify-center items-center">
-            <div class="z-10 bg-black bg-opacity-40 p-1 rounded-full">
-                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
-            </div>
-        </div>
-        
-        <div x-text="action.opponent || `Unknown`" class="text-white/40 font-bold text-4xl px-4" style="margin-top: 6%"></div>
-        <div class="mt-1 text-white/40 font-normal text-3xl px-4">
-            Call Ended
-        </div>
+        <div x-text="action.opponent || `Unknown`" class="mt-6 text-white font-bold text-4xl px-4 text-center"></div>
+        <div x-text="matrix[action.segment].sub" class="mt-1 text-white/40 px-4" :class="matrix[action.segment].ss"></div>
     </div>
 
     <!-- Call Area - Emergency -->
@@ -95,9 +55,77 @@
         <div id="subline-text" class="mt-1 text-white font-normal text-3xl px-4">
             Emergency
         </div>
-    </div> 
+    </div>  
 
-    <!-- Call Area - Missed -->
+    <!-- Call Area - Incoming
+    <div x-show="action.segment == `incoming`" class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
+
+        <div x-show="action.avatar" class="relative flex justify-center items-center">
+            <svg class="absolute w-32 h-32 animate-ping opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="64" cy="64" r="64" fill="white"/>
+            </svg>
+            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
+                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
+            </div>
+        </div>
+        
+        <div x-text="action.opponent || `Unknown`" class="mt-6 text-white font-bold text-4xl px-4 text-center"></div>
+        <div class="mt-1 text-white/40 text-xl px-4">
+            Mobile
+        </div>
+    </div> -->
+
+    <!-- Call Area - Outgoing
+    <div x-show="action.segment == `outgoing` && !action.sos && !action.ongoing" class="fixed top-0 left-0 bottom-48 flex flex-col justify-center items-center w-full ">
+
+        <div x-show="action.avatar" class="relative flex justify-center items-center">
+            <svg class="absolute w-32 h-32 animate-slow-ping opacity-50" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="64" cy="64" r="64" fill="white"/>
+            </svg>
+            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
+                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
+            </div>
+        </div>
+        
+        <div x-text="action.opponent || `Unknown`" class="text-white font-bold text-4xl px-4 text-center" style="margin-top: 6%"></div>
+        <div class="mt-1 text-white/80 font-normal text-3xl px-4">
+            Calling...
+        </div>
+    </div> -->
+
+    <!-- Call Area - Ongoing
+    <div x-show="action.segment == `outgoing` && action.ongoing" class="fixed top-0 left-0 bottom-48 flex flex-col justify-center items-center w-full ">
+
+        <div x-show="action.avatar" class="relative flex justify-center items-center">
+            <div class="z-10 bg-white bg-opacity-80 p-1 rounded-full">
+                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
+            </div>
+        </div>
+        
+        <div x-text="action.opponent || `Unknown`" class="text-white font-bold text-4xl px-4 text-center" style="margin-top: 6%"></div>
+        <div class="mt-1 text-white/40 text-xl px-4">
+            Connected
+        </div>
+    </div> -->
+
+    <!-- Call Area - Ended
+    <div x-show="action.segment == `ended`" class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
+
+        <div x-show="action.avatar" class="relative flex justify-center items-center">
+            <div class="z-10 bg-black bg-opacity-40 p-1 rounded-full">
+                <img :src="action.avatar" alt="Profile" class="rounded-full w-32 h-32 object-cover">
+            </div>
+        </div>
+        
+        <div x-text="action.opponent || `Unknown`" class="text-white/40 font-bold text-4xl px-4 text-center" style="margin-top: 6%"></div>
+        <div class="mt-1 text-white/40 font-normal text-3xl px-4">
+            Call Ended
+        </div>
+    </div> -->
+
+    
+
+    <!-- Call Area - Missed
     <div x-show="action.segment == `missed`" class="fixed top-0 left-0 bottom-40 flex flex-col justify-center items-center w-full ">
 
         <div x-show="action.avatar" class="relative flex justify-center items-center">
@@ -106,16 +134,40 @@
             </div>
         </div>
         
-        <div x-text="action.opponent || `Unknown`" class="text-white/40 font-bold text-4xl px-4" style="margin-top: 6%"></div>
+        <div x-text="action.opponent || `Unknown`" class="text-white/40 font-bold text-4xl px-4 text-center" style="margin-top: 6%"></div>
         <div class="mt-1 text-white/80 font-normal text-3xl px-4">
             Missed
         </div>
+    </div> -->
+
+    <!-- Call Alt Animation -->
+    <div x-show="!action.avatar && 'outgoing' == action.segment" 
+        class="animate-slow-ping-alt fixed bg-white/20 w-[86px] h-[86px] left-1/2 ml-[-44px] bottom-[104px] se:bottom-10 rounded-full">
+    </div>
+    <div x-show="!action.avatar && 'incoming' == action.segment" 
+        class="animate-ping fixed bg-white/25 w-[94px] h-[94px] left-1/2 ml-[-133px] bottom-[104px] se:bottom-10 rounded-full">
     </div>
 
-    <!-- Footer Bar - Incoming -->
+    <!-- Call Navigation -->
+    <div class="fixed w-full flex flex-col items-center bottom-20 se:bottom-10 left-0 select-none">
+        <img src="images/callnav-ended.svg" x-show="'ended' == action.segment" class="shrink-0">
+        <img src="images/callnav-incoming.svg" x-show="'incoming' == action.segment" class="shrink-0">
+        <img src="images/callnav-missed.svg" x-show="'missed' == action.segment" class="shrink-0">
+        <img src="images/callnav-ongoing.svg" x-show="'ongoing' == action.segment" class="shrink-0">
+        <img src="images/callnav-outgoing.svg" x-show="'outgoing' == action.segment && !action.sos" class="shrink-0">
+        <!--<img src="images/callnav-sos.svg" x-show="action.sos">-->
+    </div>
+
+    <!-- Click Areas -->
+    <div x-show="'incoming' == action.segment" class="fixed bottom-20 left-0 w-1/2 h-52 se:h-44" onclick="callState('ongoing')"></div>
+    <div x-show="'incoming' == action.segment" class="fixed bottom-0 right-0 w-1/2 h-72 se:h-64" onclick="callState('ended')"></div>
+    <div x-show="['outgoing','ongoing'].includes(action.segment)" class="fixed bottom-0 right-1/3 w-1/3 h-64" onclick="callState('ended')"></div>
+    <div x-show="'missed' == action.segment" class="fixed bottom-0 right-1/3 w-1/3 h-64" onclick="callState('outgoing')"></div>
+
+    <!-- Footer Bar - Incoming 
     <div x-show="action.segment == `incoming`" class="fixed bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         
-        <!-- SVG icons container -->
+       
         <svg width="136" height="136" viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="acceptCall()">
             
             <circle class="opacity-20" :class="{'animate-svg-ping': !action.avatar}" cx="68" cy="68" r="54" fill="white" />
@@ -123,13 +175,7 @@
             <path d="M52.25 50H61.25L65.75 61.25L60.125 64.625C62.5347 69.5109 66.4891 73.4653 71.375 75.875L74.75 70.25L86 74.75V83.75C86 84.9435 85.5259 86.0881 84.682 86.932C83.8381 87.7759 82.6935 88.25 81.5 88.25C72.7233 87.7166 64.4453 83.9896 58.2279 77.7721C52.0104 71.5547 48.2834 63.2767 47.75 54.5C47.75 53.3065 48.2241 52.1619 49.068 51.318C49.9119 50.4741 51.0565 50 52.25 50Z" fill="white" fill-opacity="0.9"/>
         </svg>
 
-        <!-- Central element -->
-        <div class="mt-56 flex flex-col items-center space-y-6">
-            <div class="text-white/40 text-lg font-medium ">Options</div>
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
-
-        <!-- SVG icons container -->
+       
         <svg width="96" height="117" viewBox="0 0 96 117" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="endCall()">
             <circle cx="48" cy="59" r="32" fill="#F10404"/>
             <circle cx="48" cy="59" r="34" stroke="white" stroke-opacity="0.2" stroke-width="4"/>
@@ -138,12 +184,11 @@
             <path fill-rule="evenodd" clip-rule="evenodd" d="M47.4734 116.404C47.8129 116.532 48.1871 116.532 48.5267 116.404L56.5267 113.404C57.3024 113.114 57.6954 112.249 57.4045 111.473C57.1137 110.698 56.249 110.305 55.4734 110.596L48 113.398L40.5267 110.596C39.751 110.305 38.8864 110.698 38.5955 111.473C38.3047 112.249 38.6977 113.114 39.4734 113.404L47.4734 116.404Z" fill="white" fill-opacity="0.5"/>
         </svg>
             
-    </div>
-
-    <!-- Footer Bar - Outgoing -->
+    </div>-->
+    
+    <!-- Footer Bar - Outgoing 
     <div x-show="action.segment == `outgoing` && !action.sos" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
-        
-        <!-- SVG icons container -->
+
         <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="endCall()">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
             <circle :class="{'animate-pulse': !action.avatar}" cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
@@ -170,16 +215,11 @@
             <path d="M145.417 44.9167H148.583C149.003 44.9167 149.406 45.0835 149.703 45.3804C150 45.6773 150.167 46.0801 150.167 46.5V49.6667C150.167 50.0866 150 50.4893 149.703 50.7863C149.406 51.0832 149.003 51.25 148.583 51.25H145.417C144.997 51.25 144.594 51.0832 144.297 50.7863C144 50.4893 143.833 50.0866 143.833 49.6667V46.5C143.833 46.0801 144 45.6773 144.297 45.3804C144.594 45.0835 144.997 44.9167 145.417 44.9167Z" fill="white" fill-opacity="0.2"/>
         </svg>
 
-        <!-- Central element -->
-        <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
-    </div>
+    </div>-->
 
-    <!-- Footer Bar - Ongoing -->
+    <!-- Footer Bar - Ongoing 
     <div x-show="action.segment == `ongoing`" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
-    
-        <!-- SVG icons container -->
+
         <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
             <circle cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
@@ -205,17 +245,11 @@
             <path d="M145.417 33.8333H148.583C149.003 33.8333 149.406 34.0001 149.703 34.2971C150 34.594 150.167 34.9967 150.167 35.4167V38.5833C150.167 39.0033 150 39.406 149.703 39.7029C149.406 39.9999 149.003 40.1667 148.583 40.1667H145.417C144.997 40.1667 144.594 39.9999 144.297 39.7029C144 39.406 143.833 39.0033 143.833 38.5833V35.4167C143.833 34.9967 144 34.594 144.297 34.2971C144.594 34.0001 144.997 33.8333 145.417 33.8333Z" fill="white" fill-opacity="0.9"/>
             <path d="M145.417 44.9167H148.583C149.003 44.9167 149.406 45.0835 149.703 45.3804C150 45.6773 150.167 46.0801 150.167 46.5V49.6667C150.167 50.0866 150 50.4893 149.703 50.7863C149.406 51.0832 149.003 51.25 148.583 51.25H145.417C144.997 51.25 144.594 51.0832 144.297 50.7863C144 50.4893 143.833 50.0866 143.833 49.6667V46.5C143.833 46.0801 144 45.6773 144.297 45.3804C144.594 45.0835 144.997 44.9167 145.417 44.9167Z" fill="white" fill-opacity="0.9"/>
         </svg>
+    </div>-->
 
-        <!-- Central element -->
-        <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
-    </div>
-
-    <!-- Footer Bar - Ended -->
+    <!-- Footer Bar - Ended 
     <div x-show="action.segment == `ended`" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
-        
-        <!-- SVG icons container -->
+
         <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
             <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>
@@ -239,17 +273,11 @@
             <path d="M145.417 44.9167H148.583C149.003 44.9167 149.406 45.0835 149.703 45.3804C150 45.6773 150.167 46.0801 150.167 46.5V49.6667C150.167 50.0866 150 50.4893 149.703 50.7863C149.406 51.0832 149.003 51.25 148.583 51.25H145.417C144.997 51.25 144.594 51.0832 144.297 50.7863C144 50.4893 143.833 50.0866 143.833 49.6667V46.5C143.833 46.0801 144 45.6773 144.297 45.3804C144.594 45.0835 144.997 44.9167 145.417 44.9167Z" fill="white" fill-opacity="0.2"/>
         </svg>
             
+    </div>-->
 
-        <!-- Central element -->
-        <div class="flex flex-col items-center space-y-6" style="margin-top: 28%">
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
-    </div>
-
-    <!-- Footer Bar - Missed -->
+    <!-- Footer Bar - Missed 
     <div x-show="action.segment == `missed`" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
-        
-        <!-- SVG icons container -->
+
         <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="initiateCall()">
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
             <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>
@@ -269,16 +297,12 @@
             <path d="M133.359 21.625H140.297L143.766 30.2969L139.43 32.8984C141.287 36.6647 144.335 39.7129 148.102 41.5703L150.703 37.2344L159.375 40.7031V47.6406C159.375 48.5606 159.01 49.4429 158.359 50.0934C157.709 50.7439 156.826 51.1094 155.906 51.1094C149.141 50.6982 142.76 47.8253 137.967 43.0327C133.175 38.24 130.302 31.8591 129.891 25.0938C129.891 24.1738 130.256 23.2915 130.907 22.641C131.557 21.9905 132.439 21.625 133.359 21.625Z" fill="white" fill-opacity="0.9"/>
         </svg>
 
-        <!-- Central element -->
-        <div class="flex flex-col items-center space-y-6" style="margin-top: 28%">
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
-    </div>
+    </div>-->
 
-    <!-- Footer Bar - Emergency -->
+    <!-- Footer Bar - Emergency 
     <div x-show="action.sos" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
         <div id="emergency-timing">
-        <!-- SVG icons container -->
+
         <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
             <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>
@@ -301,7 +325,7 @@
         </div>
 
         <div id="emergency-ongoing" class="hidden" >
-        <!-- SVG icons container -->
+  
         <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
             <circle cx="148.255" cy="152" r="46.6942" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
@@ -329,37 +353,22 @@
         </svg>
         </div>
 
-        <!-- Central element -->
-        <div class="flex flex-col items-center space-y-6" style="margin-top: 22%">
-            <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
-        </div>
+    </div>-->
+
+    <!-- Home Indicator -->
+    <div class="fixed bottom-3 w-full flex flex-col items-center gap-5">
+        <div x-show="[`missed`, `ended`, `ongoing`].includes(action.segment)" class="text-white/40 text-lg font-medium">Options</div>
+        <div class="bg-white rounded-full w-28 h-[5px] se:hidden"></div>
     </div>
+    
 </div>
 
-<!-- Statusbar -->
-<div class="fixed top-0 left-0 w-full flex items-center justify-between px-4 py-3" style="padding-top: 12px; padding-left: 18px; padding-right: 18px;">
-    
-    <!-- SVG icons container -->
-    <div class="flex items-center space-x-3">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 11C14 11.5304 14.2107 12.0391 14.5858 12.4142C14.9609 12.7893 15.4696 13 16 13C16.5304 13 17.0391 12.7893 17.4142 12.4142C17.7893 12.0391 18 11.5304 18 11M14 11C14 10.4696 14.2107 9.96086 14.5858 9.58579C14.9609 9.21071 15.4696 9 16 9C16.5304 9 17.0391 9.21071 17.4142 9.58579C17.7893 9.96086 18 10.4696 18 11M14 11H6M18 11H22M8 17C8 17.5304 8.21071 18.0391 8.58579 18.4142C8.96086 18.7893 9.46957 19 10 19C10.5304 19 11.0391 18.7893 11.4142 18.4142C11.7893 18.0391 12 17.5304 12 17M8 17C8 16.4696 8.21071 15.9609 8.58579 15.5858C8.96086 15.2107 9.46957 15 10 15C10.5304 15 11.0391 15.2107 11.4142 15.5858C11.7893 15.9609 12 16.4696 12 17M8 17H6M12 17H22" stroke="white" stroke-opacity="0.9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="10" cy="10" r="10"/>
-        </svg>
-    </div>
 
-    <!-- SVG icons container -->
-    <div class="flex items-center space-x-2">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M9 12V16M12 12V16M15 12V16M8 9H19C19.5304 9 20.0391 9.21071 20.4142 9.58579C20.7893 9.96086 21 10.4696 21 11V11.5C21 11.6326 21.0527 11.7598 21.1464 11.8536C21.2402 11.9473 21.3674 12 21.5 12C21.6326 12 21.7598 12.0527 21.8536 12.1464C21.9473 12.2402 22 12.3674 22 12.5V15.5C22 15.6326 21.9473 15.7598 21.8536 15.8536C21.7598 15.9473 21.6326 16 21.5 16C21.3674 16 21.2402 16.0527 21.1464 16.1464C21.0527 16.2402 21 16.3674 21 16.5V17C21 17.5304 20.7893 18.0391 20.4142 18.4142C20.0391 18.7893 19.5304 19 19 19H8C7.46957 19 6.96086 18.7893 6.58579 18.4142C6.21071 18.0391 6 17.5304 6 17V11C6 10.4696 6.21071 9.96086 6.58579 9.58579C6.96086 9.21071 7.46957 9 8 9Z" stroke="#999999" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M9 12V16M12 12V16M15 12V16M8 9H19C19.5304 9 20.0391 9.21071 20.4142 9.58579C20.7893 9.96086 21 10.4696 21 11V11.5C21 11.6326 21.0527 11.7598 21.1464 11.8536C21.2402 11.9473 21.3674 12 21.5 12C21.6326 12 21.7598 12.0527 21.8536 12.1464C21.9473 12.2402 22 12.3674 22 12.5V15.5C22 15.6326 21.9473 15.7598 21.8536 15.8536C21.7598 15.9473 21.6326 16 21.5 16C21.3674 16 21.2402 16.0527 21.1464 16.1464C21.0527 16.2402 21 16.3674 21 16.5V17C21 17.5304 20.7893 18.0391 20.4142 18.4142C20.0391 18.7893 19.5304 19 19 19H8C7.46957 19 6.96086 18.7893 6.58579 18.4142C6.21071 18.0391 6 17.5304 6 17V11C6 10.4696 6.21071 9.96086 6.58579 9.58579C6.96086 9.21071 7.46957 9 8 9Z" stroke="white" stroke-opacity="0.9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 18V15M12 18V12M16 18V9M20 18V18.01" stroke="#999999" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M8 18V15M12 18V12M16 18V9M20 18V18.01" stroke="white" stroke-opacity="0.9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-    </div>
+
+<!-- Statusbar -->
+<div class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
+    <img src="images/statusbar-left.svg">
+    <img src="images/statusbar-right.svg">
 </div>
 
 <script defer>
@@ -387,7 +396,8 @@
 
     else if(call_script.segment == "outgoing" && call_script.delay) {
         setTimeout(() => {
-            Alpine.store('app').patchCurrent('ongoing', true);
+            //Alpine.store('app').patchCurrent('ongoing', true);
+            callState('ongoing');
         }, 
         Number(call_script.delay) * 1000);
     }
@@ -398,19 +408,9 @@
         Number(call_script.timeout) * 1000);
     }
 
-    function acceptCall() {
-        Alpine.store('app').patchCurrent('segment', 'outgoing');
-        Alpine.store('app').patchCurrent('ongoing', true);
-    }
-
-    function endCall() {
-        Alpine.store('app').patchCurrent('segment', 'ended');
-        Alpine.store('app').patchCurrent('ongoing', false);
-    }
-
-    function initiateCall() {
-        Alpine.store('app').patchCurrent('segment', 'outgoing');
-        Alpine.store('app').patchCurrent('ongoing', false);
+    function callState(segment) {
+        Alpine.store('app').patchCurrent('segment', segment);
+        patchBack({key:'segment', value: segment});
     }
 
 </script>

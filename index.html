@@ -49,18 +49,20 @@
         </div>
     </div>
 
-    
-
-    <!-- Notifications area  -->
+    <!-- Notifications area  
+        x-show="index==0"
+        class="slide-and-fade"
+    -->
     <div
         x-data="Alpine.store('notifications')" 
-        class="absolute top-12 left-0 right-0 flex flex-col items-center px-2 space-y-1"
+        class="notifications absolute flex flex-col h-48 items-center space-y-1 overflow-hidden"
+        class=""
+        :class="{'bottom-32 left-2 right-2 rounded-lg': lockscreen, 'pt-10 se:pt-6 left-0 right-0 px-2': !lockscreen}"   
     >
         <template x-for="(notification, index) in list" :key="index" >
             <div
-                class="slide-and-fade w-full bg-white bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between"
-                style="box-shadow: 0 0 0 2px rgba(0,0,0, .2);"
-                x-show="index==0"
+                :class="{'faded': notification.faded, 'first': notification.first}"    
+                class="w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between shadow-notification dark:shadow-notificationDark"
             >
                 <div class="flex space-x-3 items-center">
                     <!-- Left-side image -->
@@ -71,15 +73,34 @@
                     
                     <!-- Two lines of text -->
                     <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? `From ${notification.opponent}`: `From Unknown`"></div>
-                        <div class="text-gray-700 text-base truncate whitespace-nowrap" x-text="notification.text"></div>
+                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? `From ${notification.opponent}`: `From Unknown`"></div>
+                        <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="notification.text"></div>
                     </div>
                 </div>
                 <!-- Right-side image -->
-                <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md" style="width: 36px; height: 36px;">
+                <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
             </div>
         </template>
-    </div>
+    </div>  
+    <style>
+
+        .notifications > div {
+            margin-top: -74px !important;
+            opacity: 1;
+        }
+
+        .notifications > div.first {
+            transition: margin 0.6s ease;
+            margin-top: 8px !important;
+        }
+
+        .notifications > div.faded {
+            transition: opacity 0.4s ease;
+            margin-top: 8px !important;
+            opacity: 0.002;
+        }
+        
+    </style>
 
 
 <script defer>
@@ -95,10 +116,12 @@ document.addEventListener('alpine:init', () => {
         showStatusbar: true,
         currentData: {},
         updateCurrentPage: function(view, data={}) {
-            this.currentData = data;
+            this.currentData = {...data};
             
             this.currentPage = (this.currentPage != 'pageA')? 'pageA': 'pageB'; 
             this.packages[this.currentPage] = data;
+
+            Alpine.store('notifications').lockscreen = (view=="lockscreen");
             
             const viewURL = `html/view-${view}.html`;
             htmx.ajax('GET', viewURL, `#${this.currentPage}`);
@@ -106,20 +129,37 @@ document.addEventListener('alpine:init', () => {
             this.showStatusbar = (view!="sleep");
         },
         patchCurrent: function(key, value) {
+            
             this.currentData[key] = value;
         }
     });
 
     Alpine.store('notifications', {
         list: [],
+        lockscreen: false,
         addNotification: function(item) {
-            if (item) {
-                this.list.unshift(item);
-            }
+            
+            this.list.unshift({ ...item });
+            setTimeout(() => { this.updateSiblingClasses(); }, 24);
+        },
+        updateSiblingClasses: function() {
+            this.list.forEach((notification, index) => {
+                notification.faded = index >= 1;
+                notification.first = !index;
+
+                if(notification.timeout) this.timeoutNotification(notification);      
+            });
+        },
+        timeoutNotification: function(notification) {
+            setTimeout(() => {
+                notification.faded = true;
+                notification.first = false;
+            }, notification.timeout *1000);
         },
         clearNotifications: function() {
             this.list = [];
-        }
+        },
+
     });
 });
 </script>

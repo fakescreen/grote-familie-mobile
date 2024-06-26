@@ -1,5 +1,5 @@
-# PropOS Simulator
-Simulator HTMX views for PropOS
+# SetOps Simulator
+Simulator HTMX views for SetOps
 
 ## Stack
 App is hand-crafted with HTMX, Alpine.js and Tailwind CSS.

@@ -17,13 +17,13 @@ document.addEventListener('alpine:init', () => {
     window.addEventListener('message', (event) => {
         const message = event.data;
 
-        console.log(message)
-
         if(message.id) {
 
             flowState.init = message;
             flowState.action = -1;
             flowState.actions = message.actions;
+
+           window.document.body.classList.add(message.mode)
 
             if(message.init != "action") {
                 Alpine.store('app').updateCurrentPage(message.init, message);
@@ -31,14 +31,20 @@ document.addEventListener('alpine:init', () => {
             
             if(message.autoStart || message.init == "action") triggerAction(0);
 
-        } else controller(message.ping);
+        } 
+        else if(message.ping) controller(message.ping);
+        else if(message.patch?.key) Alpine.store('app').patchCurrent(message.patch.key, message.patch.value);
+        else if(message.patch?.nextAction) {
+            const event = new CustomEvent('scenario:nextAction', { detail: {}});
+            window.dispatchEvent(event);
+        }
     });
 
    // Use mock data when required
    if(!window.location.href.includes("scene")) 
    {
     var message = mock;
-    //window.postMessage(JSON.stringify(message), window.location.origin);
+    window.postMessage(message, window.location.origin);
    }
 });
 
@@ -55,6 +61,7 @@ window.addEventListener('scenario:nextAction', function() {
     
     if(flowState.action < 0) flowState.action = 0;
     triggerAction(++flowState.action);
+
 });
 
 /*
@@ -140,48 +147,74 @@ function controller(ping) {
 
 // Send message back to Controller
 function pingBack(actionId) {
-    window.parent.postMessage({
-        type: "pingback",
-        actionId: actionId
-    }, "*");
+    if(window.location.href.includes("scene"))
+
+        window.parent.postMessage({
+            type: "pingback",
+            actionId: actionId
+        }, "*");
 }
 
-// Font size adjustments
-document.addEventListener('alpine:init', () => {
-    Alpine.data('autoFontSize', function () {
-        return {
-            fontSize: 64, // Initial large font size
-            init() {
-                this.$nextTick(() => { // Ensures DOM is fully ready
-                    this.adjustFontSize();
-                });
+// Send message back to Controller
+function patchBack(patch) {
 
-                this.$watch('action.typedKeypad', () => {
-                    
-                    this.adjustFontSize();
-                });
-            },
-            adjustFontSize() {
-                const maxWidth = this.$refs.numDisplayContainer.offsetWidth - 80;
-                while (this.$refs.numDisplay.scrollWidth > maxWidth && this.fontSize > 10) {
-                    this.fontSize--;
-                    this.$refs.numDisplay.style.fontSize = this.fontSize + 'px';
-                }
-            }
-        }
-    });
-});
+    const message = {
+        type: "patch",
+        patch: patch
+    }
+
+    if(window.location.href.includes("scene")) window.parent.postMessage(message, "*");
+    else console.log(message);
+}
 
 // Example data
 const mock = {
     "autoStart": true,
-    "id":"1",
-    "init":"sleep", 
+    "id": 1,
+    "init":"lockscreen", 
     "opponent":"Unknown",
     "title":"Scene 1",
-    "ping":{"rewind":true},
-    "background":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fwallpaper-1.jpg-1710926800188?alt=media&token=1ecda510-f911-4116-99fd-58a0d94b55e9",
+    "forceClick":false,
+    "nickname":"D Jay",
+    "i18n":"en",
+    "mode":"light",
+    "background": "",
+    "playing": true,
+    "ping": {index: 0, playing: false},
     "actions":[
+        {
+            "info":"I don't know what to say...",
+            "id":"j2TX5y3beDOJiWJQ63Zb",
+            "type":"notification",
+            "segment":"email",
+            "text":"I am mailing you to say that you are awesome 🌈",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            "opponent":"Jazz",
+            "interval":1
+        },
+        {
+            "id":"1",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            "opponent":"Jasper D. Tempest",
+            "type":"call",
+            "info":"From Father",
+            "segment":"outgoing", // ended, incoming, missed, ongoing, outgoing
+            "timeout": "40",
+            "ongoing": false,
+            "sos": false,
+            "interval":1
+        },
+        {
+            "info":"That's ok",
+            "id":"j2TX5y3beDOJiWJQ63Zb",
+            "type":"notification",
+            "segment":"email",
+            "text":"That's ok.",
+            "opponent":"Fred",
+            "interval":2,
+            "timeout": 4
+        },
+        
         {
             "clickable": true,
             "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
@@ -192,7 +225,7 @@ const mock = {
             "nickname": "Jazz",
             "phone": "-",
             "type": "contact",
-            "interval": 1
+           
         },
         {
             "id":"keypad-0",
@@ -202,26 +235,6 @@ const mock = {
         },
         
         {
-            "id":"1",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
-            "opponent":"Father",
-            "type":"call",
-            "interval":40,
-            "info":"From Father",
-            "segment":"incoming",
-            "timeout": "20",
-            "ongoing": false,
-            "sos": false
-        },{
-            "info":"I don't know what to say...",
-            "id":"j2TX5y3beDOJiWJQ63Zb",
-            "type":"notification",
-            "segment":"email",
-            "text":"I don't know what to say...",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            "opponent":"Jazz",
-            "interval":1
-        },{
             "info":"U do not know me",
             "interval":1,
             "text":"U do not know me",
@@ -256,12 +269,5 @@ const mock = {
             "info":"From Unknown",
             "segment":"incoming"
         }
-    ],
-    "forceClick":false,
-    "nickname":"D Jay",
-    "i18n":"en",
-    "mode":"light",
-    "deviceRef":{},
-    "timestamp":{},
-    "ref":"POC"
+    ]
 };

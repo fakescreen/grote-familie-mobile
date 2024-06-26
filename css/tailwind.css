@@ -92,15 +92,15 @@
     animation: slow-ping 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-@keyframes slow-ping {
+@keyframes slow-ping-alt {
     50% {
-      opacity: .2;
-      transform: scale(1.3);
+      opacity: .24;
+      transform: scale(1.6);
     }
   }
   
-.animate-slow-ping {
-    animation: slow-ping 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.animate-slow-ping-alt {
+    animation: slow-ping-alt 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 @keyframes svg-ping {
