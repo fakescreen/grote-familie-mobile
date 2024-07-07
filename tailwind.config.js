@@ -23,8 +23,8 @@ module.exports = {
       },
       screens: {
         'max-h-740': {'raw': '(max-height: 740px)'},
-        'se': {'raw': '(max-height: 700px)'},
-        'x': {'raw': '(min-height:701px; max-height: 740px)'}
+        'se': {'raw': '(max-height: 699px)'},
+        'x': {'raw': '(min-height: 700px) and (max-height: 740px)'}
       },
     },
   },

@@ -194,11 +194,11 @@ const mock = {
         },
         {
             "id":"1",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
-            "opponent":"Jasper D. Tempest",
+            //"avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            "opponent":"Father",
             "type":"call",
             "info":"From Father",
-            "segment":"outgoing", // ended, incoming, missed, ongoing, outgoing
+            "segment":"incoming", // ended, incoming, missed, ongoing, outgoing
             "timeout": "40",
             "ongoing": false,
             "sos": false,

@@ -73,7 +73,7 @@
                     
                     <!-- Two lines of text -->
                     <div class="flex-1 min-w-0">
-                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? `From ${notification.opponent}`: `From Unknown`"></div>
+                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? notification.segment == `phone`? notification.opponent: `From ${notification.opponent}`: `From Unknown`"></div>
                         <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="notification.text"></div>
                     </div>
                 </div>
