@@ -1,4 +1,4 @@
-<div id="contactView" x-data="{action: $store.app.packages[packageSet]}" class="fixed inset-0" style="background-color: #E4E4E8;">
+<div id="contactView" x-data="{action: $store.app.packages[packageSet], i18n: $store.i18n}" class="fixed inset-0" style="background-color: #E4E4E8;">
 
     <!-- Top nav -->
     <div class="fixed top-14 left-0 justify-between flex w-full px-5">
@@ -43,11 +43,11 @@
     <!-- Contact name -->
     <div class="flex flex-col justify-between w-full bg-white">
         <div class="border-b pl-12 pt-2 pb-2.5" style="border-color: #E4E4E8;">
-            <p class="text-sm" style="color:#b0b0b0">First Name</p>
+            <p x-text="i18n.t('first-name')" class="text-sm" style="color:#b0b0b0">First Name</p>
             <div x-text="action.firstname || ` `" class="text-2xl font-medium max-h-740:text-xl"></div>
         </div>
         <div class="pl-12 pt-2 pb-2.5">
-            <p class="text-sm" style="color:#b0b0b0">Last Name</p>
+            <p x-text="i18n.t('last-name')" class="text-sm" style="color:#b0b0b0">Last Name</p>
             <div x-text="action.name || ` `" class="text-2xl font-medium max-h-740:text-xl"></div>
         </div>
     </div>
@@ -61,12 +61,12 @@
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.5C12.4142 3.5 12.75 3.83579 12.75 4.25V12.5C12.75 12.9142 12.4142 13.25 12 13.25C11.5858 13.25 11.25 12.9142 11.25 12.5V4.25C11.25 3.83579 11.5858 3.5 12 3.5Z" fill="#9D9DA0"/>
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M11.4697 3.71967C11.7626 3.42678 12.2374 3.42678 12.5303 3.71967L14.7803 5.96967C15.0732 6.26256 15.0732 6.73744 14.7803 7.03033C14.4874 7.32322 14.0126 7.32322 13.7197 7.03033L12 5.31066L10.2803 7.03033C9.98744 7.32322 9.51256 7.32322 9.21967 7.03033C8.92678 6.73744 8.92678 6.26256 9.21967 5.96967L11.4697 3.71967Z" fill="#9D9DA0"/>
             </svg>
-            <p class=" text-white">Share Contact</p>
+            <p x-text="i18n.t('share-contact')" class="text-white">Share Contacts</p>
         </div>
         <div class="border-b px-4 py-3 flex justify-between" style="border-color: #E4E4E8;">
             <div class="flex space-x-3">
                 <img src="images/apps/App Icon - Call.png" alt="app icon" class="w-6 h-6">
-                <p>Call Mobile</p>
+                <p x-text="i18n.t('call-mobile')">Call Mobile</p>
             </div>
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10.5 7L17.5 14L10.5 21" stroke="#3A3A3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,14 +84,14 @@
         <div class="border-b px-4 py-3 flex justify-between" style="border-color: #E4E4E8;">
             <div class="flex space-x-3">
                 <img src="images/apps/App Icon - Messages.png" alt="app icon" class="w-6 h-6">
-                <p>Message</p>
+                <p x-text="i18n.t('message')">Message</p>
             </div>
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10.5 7L17.5 14L10.5 21" stroke="#3A3A3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>    
         </div>
         <div class="px-4 py-3">
-           <p class="text-sm text-gray-200">Notes</p>  
+           <p x-text="i18n.t('notes')" class="text-sm text-gray-200">Notes</p>  
         </div>
     </div>
 
@@ -104,12 +104,12 @@
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.5C12.4142 3.5 12.75 3.83579 12.75 4.25V12.5C12.75 12.9142 12.4142 13.25 12 13.25C11.5858 13.25 11.25 12.9142 11.25 12.5V4.25C11.25 3.83579 11.5858 3.5 12 3.5Z" fill="#9D9DA0"/>
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M11.4697 3.71967C11.7626 3.42678 12.2374 3.42678 12.5303 3.71967L14.7803 5.96967C15.0732 6.26256 15.0732 6.73744 14.7803 7.03033C14.4874 7.32322 14.0126 7.32322 13.7197 7.03033L12 5.31066L10.2803 7.03033C9.98744 7.32322 9.51256 7.32322 9.21967 7.03033C8.92678 6.73744 8.92678 6.26256 9.21967 5.96967L11.4697 3.71967Z" fill="#9D9DA0"/>
             </svg>
-            <p class=" text-white">Share Contact</p>
+            <p x-text="i18n.t('share-contact')" class="text-white">Share Contact</p>
         </div>
         <div class="border-b px-4 py-3 flex justify-between" style="border-color: #E4E4E8;">
             <div class="flex space-x-3">
                 <img src="images/apps/App Icon - Call.png" alt="app icon" class="w-6 h-6">
-                <p>Call Mobile</p>
+                <p x-text="i18n.t('call-mobile')">Call Mobile</p>
             </div>
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10.5 7L17.5 14L10.5 21" stroke="#3A3A3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -118,7 +118,7 @@
         <div class="border-b px-4 py-3 flex justify-between" style="border-color: #E4E4E8;">
             <div class="flex space-x-3">
                 <img src="images/apps/App Icon - Messages.png" alt="app icon" class="w-6 h-6">
-                <p>Message</p>
+                <p x-text="i18n.t('message')">Message</p>
             </div>
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10.5 7L17.5 14L10.5 21" stroke="#3A3A3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

@@ -14,10 +14,17 @@ var flowState = {
 document.addEventListener('alpine:init', () => {
 
     // Listen for messages from parent window
-    window.addEventListener('message', (event) => {
+    window.addEventListener('message', async (event) => {
         const message = event.data;
 
         if(message.id) {
+
+            if (message.i18n) {
+                const app = Alpine.store('i18n');
+                app.lang = message.i18n;
+                await app.loadLanguage('en');  // Load default language first
+                await app.loadLanguage(message.i18n);  // Load selected language
+            }
 
             flowState.init = message;
             flowState.action = -1;
@@ -96,6 +103,10 @@ function triggerAction(n) {
         flowState.lastTimeout = setTimeout(() => {
             triggerAction(n);
         }, nextAction.interval*1000);
+    } 
+    else if(nextAction && action.type == "notification") {
+        
+        triggerAction(n);
     }
 }
 
@@ -176,21 +187,55 @@ const mock = {
     "title":"Scene 1",
     "forceClick":false,
     "nickname":"D Jay",
-    "i18n":"en",
+    "i18n":"de",
     "mode":"light",
-    "background": "",
+    "background": "images/default/wallpaper-0.jpg",
     "playing": true,
     "ping": {index: 0, playing: false},
     "actions":[
+        
         {
             "info":"I don't know what to say...",
-            "id":"j2TX5y3beDOJiWJQ63Zb",
+            "id":"message-1",
+            "type":"notification",
+            "segment":"phone",
+            "text":"Missed call (9)",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            "opponent":"Fred",
+            "interval":0,
+            "timeout": 4
+        },
+        {
+            "info":"That's ok",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            
+            "id":"message-2",
+            "type":"notification",
+            "segment":"phone",
+            "text":"Missed call (10)",
+            "opponent":"Fred",
+            "interval":0,
+            "timeout": 4
+        },
+        {
+            "info":"That's ok",
+            "id":"message-3",
+            "type":"notification",
+            "segment":"phone",
+            "text":"Missed call (11)",
+            "opponent":"Fred",
+            "interval":0,
+            "timeout": 4
+        },
+        {
+            "info":"That's ok",
+            "id":"message-4",
             "type":"notification",
             "segment":"email",
-            "text":"I am mailing you to say that you are awesome 🌈",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            "opponent":"Jazz",
-            "interval":1
+            "text":"That's ok.",
+            "opponent":"Fred",
+            "interval":1,
+            "timeout": 4
         },
         {
             "id":"1",
@@ -202,19 +247,8 @@ const mock = {
             "timeout": "40",
             "ongoing": false,
             "sos": false,
-            "interval":1
+            "interval": 3
         },
-        {
-            "info":"That's ok",
-            "id":"j2TX5y3beDOJiWJQ63Zb",
-            "type":"notification",
-            "segment":"email",
-            "text":"That's ok.",
-            "opponent":"Fred",
-            "interval":2,
-            "timeout": 4
-        },
-        
         {
             "clickable": true,
             "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
@@ -227,6 +261,9 @@ const mock = {
             "type": "contact",
            
         },
+        
+        
+        
         {
             "id":"keypad-0",
             "keypad": "0476858168",

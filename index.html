@@ -13,6 +13,7 @@
     <script src="js/htmx.1.9.10.min.js"></script>
     <script defer src="js/alpinejs.3.x.x.min.js"></script>
     <script src="js/simulator.js"></script>
+    <script src="js/i18n.js"></script>
 </head>
 <body class="bg-cover bg-no-repeat bg-black font-sans">
 
@@ -54,12 +55,14 @@
         class="slide-and-fade"
     -->
     <div
-        x-data="Alpine.store('notifications')" 
+        x-data="{notif: Alpine.store('notifications'), i18n: $store.i18n}" 
         class="notifications absolute flex flex-col h-48 items-center space-y-1 overflow-hidden"
         class=""
-        :class="{'bottom-32 left-2 right-2 rounded-lg': lockscreen, 'pt-10 se:pt-6 left-0 right-0 px-2': !lockscreen}"   
+        :class="{
+            'bottom-1/4 h-1/2 left-2 right-2 lock flex flex-col justify-center items-center': notif.lockscreen, 
+            'pt-10 se:pt-6 left-0 right-0 px-2 no-lock': !notif.lockscreen}"   
     >
-        <template x-for="(notification, index) in list" :key="index" >
+        <template x-for="(notification, index) in notif.list" :key="index" >
             <div
                 :class="{'faded': notification.faded, 'first': notification.first}"    
                 class="w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between shadow-notification dark:shadow-notificationDark"
@@ -73,7 +76,7 @@
                     
                     <!-- Two lines of text -->
                     <div class="flex-1 min-w-0">
-                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? notification.segment == `phone`? notification.opponent: `From ${notification.opponent}`: `From Unknown`"></div>
+                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? notification.segment == `phone`? notification.opponent: `${i18n.t('from')} ${notification.opponent}`: `${i18n.t('from')} Unknown`"></div>
                         <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="notification.text"></div>
                     </div>
                 </div>
@@ -84,21 +87,22 @@
     </div>  
     <style>
 
-        .notifications > div {
+        .no-lock.notifications > div {
             margin-top: -74px !important;
             opacity: 1;
         }
 
-        .notifications > div.first {
+        .no-lock.notifications > div.first {
             transition: margin 0.6s ease;
             margin-top: 8px !important;
         }
 
-        .notifications > div.faded {
+        .no-lock.notifications > div.faded {
             transition: opacity 0.4s ease;
             margin-top: 8px !important;
             opacity: 0.002;
         }
+
         
     </style>
 
@@ -162,6 +166,7 @@ document.addEventListener('alpine:init', () => {
 
     });
 });
+
 </script>
 </body>
 </html>

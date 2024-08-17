@@ -1,4 +1,4 @@
-<div x-data="{action: $store.app.packages[packageSet]}">
+<div x-data="{action: $store.app.packages[packageSet], i18n: $store.i18n}">
 
     <div x-show="action.segment == `emergency`"
         class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-25" 
@@ -32,7 +32,7 @@
         </div>
 
         <div class="fixed bottom-8">
-            <div class="text-white/40 text-lg font-medium text-center"  x-text="action.animated? `Charging` : `Please Charge`"></div>
+            <div class="text-white/40 text-lg font-medium text-center"  x-text="action.animated? i18n.t('charging') : i18n.t('please-charge')"></div>
         </div>
     </div> 
 
@@ -49,7 +49,7 @@
         </div>
         
         <div id="title-text" class="text-white font-bold text-4xl px-4" style="margin-top: 6%">SOS</div>
-        <div id="subline-text" class="mt-1 text-white font-normal text-3xl px-4">
+        <div x-text="i18n.t('emergency')" id="subline-text" class="mt-1 text-white font-normal text-3xl px-4">
             Emergency
         </div>
     </div> 
