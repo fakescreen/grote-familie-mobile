@@ -9,67 +9,203 @@ var flowState = {
 }
 
 /*
-    Event Listeners
+    Alpine
 */
 document.addEventListener('alpine:init', () => {
 
-    // Listen for messages from parent window
-    window.addEventListener('message', async (event) => {
-        const message = event.data;
+    Alpine.store('actions', {
+        loaded: false,
+        manifest: {},
+        views: [],
+        current: {
+            view: '',
+            package: {},
+            action: 0
+        },
+        past: {
+            view: '',
+            package: {},
+        },
+        packages: {},
+        transitions: {'sleep': "fade"},
 
-        if(message.id) {
+        init: function () { 
 
-            if (message.i18n) {
-                const app = Alpine.store('i18n');
-                app.lang = message.i18n;
-                await app.loadLanguage('en');  // Load default language first
-                await app.loadLanguage(message.i18n);  // Load selected language
+            if(manifest.loaded) {
+                this.loaded = true; 
+                this.manifest = manifest.data;
             }
+        },
 
-            flowState.init = message;
-            flowState.action = -1;
-            flowState.actions = message.actions;
+        populate: async function () {
 
-           window.document.body.classList.add(message.mode)
-
-            if(message.init != "action") {
-                Alpine.store('app').updateCurrentPage(message.init, message);
+            // Load i18n
+            if(!Alpine.store('i18n').current(this.manifest?.i18n)){
+                await Alpine.store('i18n').loadLanguage(this.manifest.i18n);
             }
             
-            if(message.autoStart || message.init == "action") triggerAction(0);
+            // Define views
+            this.views = [...new Set(this.manifest.actions.map(item => item.type).filter(type => type !== 'notification'))];
 
-        } 
-        else if(message.ping) controller(message.ping);
-        else if(message.patch?.key) Alpine.store('app').patchCurrent(message.patch.key, message.patch.value);
-        else if(message.patch?.nextAction) {
-            const event = new CustomEvent('scenario:nextAction', { detail: {}});
-            window.dispatchEvent(event);
+            if(this.manifest.init != "action") {
+                this.views.unshift(this.manifest.init);
+
+                let { actions, ...start } = this.manifest;
+                this.manifest.actions.unshift(start);
+            }
+            
+            // Load views
+            this.views.forEach((view, key) =>
+                setTimeout(() => htmx.ajax('GET', `html/view-${view}.html`, `#view-${view}`), (key + 1) * 120)
+            );
+            
+            // Load app level
+            window.document.body.classList.add(this.manifest.mode);
+
+            // first non-notification action
+            viewAction = this.manifest.actions.findIndex(action => action.type !== 'notification');
+            
+            // display first view
+            if(viewAction > -1)
+                this.setAction(viewAction, this.manifest.autoStart);
+
+            this.presetNotifications(this.manifest.autoStart);
+        },
+
+        setAction: function (index, play = false) {
+
+            let id = this.current.action = (index < this.manifest.actions.length)? index: index -1;
+
+            if(this.manifest.actions[id].type == "notification") 
+                Alpine.store('notifications').addNotification(this.manifest.actions[id]);
+            else this.setView(id);
+            
+            if(play) this.setNextAction(++id, play);
+            pingBack(id);
+        },
+
+        setNextAction: function (id, play = false) {
+
+            if(id < this.manifest.actions.length) {
+                const interval = this.manifest.actions[id].interval;
+                
+                if(play && interval)
+                    setTimeout(() => { this.setAction(id, play); }, interval? interval * 1000: 1);    
+            }
+        },
+
+        setView: function (id) {
+
+            this.past.view = this.current.view;
+            
+            this.current.view = this.manifest.actions[id].type || this.manifest.actions[id].init;
+            this.packages[this.current.view] = this.manifest.actions[id];
+        },
+
+        patchCurrentSegment: function (segment) {
+            if(segment)
+                this.packages[this.current.view].segment = segment;
+        },
+
+        presetNotifications: function (reset = false) {
+            if(reset) 
+                Alpine.store('notifications').clearNotifications();
+
+            else for (let n = 1; n < this.manifest.actions.length; n++) {
+
+                if(this.manifest.actions[n].type == "notification" && this.manifest.actions[n].interval == 0) this.setAction(n);
+                else break;
+            }
+        },
+
+        transition: function (view) {
+            const style = this.transitions[view] || "push";
+
+            if(style == "push") return view == this.current.view? 'z-30 translate-x-0': view == this.past.view? 'z-20 -translate-x-full': 'z-10 translate-x-full';
+            if(style == "modal") return view == this.current.view? 'z-30 translate-y-0' : 'z-20 translate-y-full';
+            if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
+        },
+
+        isVisible: function(view) {
+            return (this.current.view == view || this.past.view == view);
+        },
+
+        next: function () {
+            const nextIndex = this.current.action +1;
+
+            if(nextIndex < this.manifest.actions.length) {
+
+                patchBack(this.manifest.actions[nextIndex]);
+                this.setAction(nextIndex, true);
+            }
         }
     });
 
-   // Use mock data when required
-   if(!window.location.href.includes("scene")) 
-   {
-    var message = mock;
-    window.postMessage(message, window.location.origin);
-   }
+    Alpine.store('notifications', {
+        list: [],
+        lockscreen: false,
+        addNotification: function(item) {
+
+            this.list.unshift({ ...item });
+            setTimeout(() => { this.updateSiblingClasses(); }, 24);
+        },
+        updateSiblingClasses: function() {
+            this.list.forEach((notification, index) => {
+                notification.faded = index >= 1;
+                notification.first = !index;
+    
+                if(notification.timeout) this.timeoutNotification(notification);      
+            });
+        },
+        timeoutNotification: function(notification) {
+            setTimeout(() => {
+                notification.faded = true;
+                notification.first = false;
+            }, notification.timeout *1000);
+        },
+        clearNotifications: function() {
+            this.list = [];
+        },
+    
+    });
 });
 
-// Reactivity after component load
-/*document.addEventListener('htmx:afterSwap', (event) => {
-    if (event.detail.target.id === 'pageA' || event.detail.target.id === 'pageB')
-    {
-        //Alpine.initTree(event.detail.target);
-    }
-});*/
 
-// Listen for action tick
+/*
+    DOM Messaging
+*/
+window.addEventListener('message', async (event) => {
+    const message = event.data;
+
+    // Start of manifest
+    if(message.init) {
+
+        if (window.Alpine) {
+            Alpine.store("actions").loaded = true;
+            Alpine.store("actions").manifest = message;
+        }
+        else {
+            manifest.loaded = true;
+            manifest.data = message;
+        }
+    
+    } else if(message.patch) {
+
+        const index = Alpine.store('actions').manifest.actions.findIndex(action => action.id === message.patch.id);
+        
+        if(index >= 0) {
+            Alpine.store('actions').setAction(index, message.patch.play);
+            Alpine.store('actions').patchCurrentSegment(message.patch?.segment)
+        }
+    }
+});
+
+/*/ Listen for action tick
 window.addEventListener('scenario:nextAction', function() {
     
     if(flowState.action < 0) flowState.action = 0;
     triggerAction(++flowState.action);
-
-});
+});*/
 
 /*
     Simulator functions
@@ -92,9 +228,15 @@ function triggerAction(n) {
         
         // External target
         if(action.segment=="prototype" && action.target) {
-
+            
             console.log(`Attempt to open ${action.target}://#`);
-            window.open(`${action.target}://#`, '_blank');
+            actionBack(action);
+        }
+
+        // Proximity
+        if(action.type=="call" && action.proximity) {
+            
+            actionBack(action);
         }
     }
 
@@ -171,140 +313,29 @@ function patchBack(patch) {
 
     const message = {
         type: "patch",
-        patch: patch
+        patch: {id: patch.id, type: patch.type, segment: patch.segment, play: true}
     }
 
     if(window.location.href.includes("scene")) window.parent.postMessage(message, "*");
     else console.log(message);
 }
 
-// Example data
-const mock = {
-    "autoStart": true,
-    "id": 1,
-    "init":"lockscreen", 
-    "opponent":"Unknown",
-    "title":"Scene 1",
-    "forceClick":false,
-    "nickname":"D Jay",
-    "i18n":"de",
-    "mode":"light",
-    "background": "images/default/wallpaper-0.jpg",
-    "playing": true,
-    "ping": {index: 0, playing: false},
-    "actions":[
-        
-        {
-            "info":"I don't know what to say...",
-            "id":"message-1",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (9)",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            "opponent":"Fred",
-            "interval":0,
-            "timeout": 4
-        },
-        {
-            "info":"That's ok",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            
-            "id":"message-2",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (10)",
-            "opponent":"Fred",
-            "interval":0,
-            "timeout": 4
-        },
-        {
-            "info":"That's ok",
-            "id":"message-3",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (11)",
-            "opponent":"Fred",
-            "interval":0,
-            "timeout": 4
-        },
-        {
-            "info":"That's ok",
-            "id":"message-4",
-            "type":"notification",
-            "segment":"email",
-            "text":"That's ok.",
-            "opponent":"Fred",
-            "interval":1,
-            "timeout": 4
-        },
-        {
-            "id":"1",
-            //"avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
-            "opponent":"Father",
-            "type":"call",
-            "info":"From Father",
-            "segment":"incoming", // ended, incoming, missed, ongoing, outgoing
-            "timeout": "40",
-            "ongoing": false,
-            "sos": false,
-            "interval": 3
-        },
-        {
-            "clickable": true,
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
-            
-            "firstname": "Jamie",
-            "id":"contact-0",
-            "name": "Laster",
-            "nickname": "Jazz",
-            "phone": "-",
-            "type": "contact",
-           
-        },
-        
-        
-        
-        {
-            "id":"keypad-0",
-            "keypad": "0476858168",
-            "type": "keypad",
-            "interval": 200
-        },
-        
-        {
-            "info":"U do not know me",
-            "interval":1,
-            "text":"U do not know me",
-            "segment":"messages",
-            "id":"YiK1d68BK8W6dSsAP8Pt",
-            "type":"notification",
-            "timeout":5
-        },{
-            "keypad":"911",
-            "type":"keypad",
-            "info":"Leading action",
-            "id":"keypad-3",
-            "clickable":true
-        },{
-            "timeout":10,
-            "segment":"outgoing",
-            "keypad":"911",
-            "info":"To 911",
-            "type":"call",
-            "id":"c8d6NkvV2iS3CnI1KafL",
-            "interval":0
-        },{
-            "interval":0,
-            "type":"external",
-            "segment":"figma",
-            "id":"TLiTcGo2NNDvX5YOFlPS",
-            "info":"Redirect"
-        },{
-            "type":"call",
-            "interval":0,
-            "id":"4SJiSR5aXCIVk5lemD0f",
-            "info":"From Unknown",
-            "segment":"incoming"
-        }
-    ]
-};
+// Send message back to Controller
+function actionBack(type, package) {
+
+    const message = {
+        action: true,
+        type: type,
+        package: Alpine.raw(package)
+    }
+
+    console.log(message)
+
+    if(window.location.href.includes("scene")) window.parent.postMessage(message, "*");
+    else console.log(message);
+}
+
+randint = function (min, max){
+    if(typeof max !== 'number') max = max.length-1;
+    return min + Math.round(Math.random()*(max-min));
+}

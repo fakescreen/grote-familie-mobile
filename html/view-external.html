@@ -1,4 +1,9 @@
-<div x-data="{action: $store.app.packages[packageSet]}">
+<div>
+<template x-if="$store.actions.isVisible('external')">
+<div 
+    x-data="{action: $store.actions.packages['external'], external: {}, i18n: $store.i18n}"
+    x-effect="external = new External(action);"
+>
 
     <div x-show="action.segment == `chromakey`" class="fixed inset-0" :class="`${action.key}`" >
         <div x-show="action.marker=='circle'">
@@ -68,11 +73,18 @@
         </div>
     </div>
 
-    <div x-show="action.segment == `!greenkey`" class="fixed inset-0" style="background-color: #00B140;" >
+    <!--<div x-show="action.segment == `!greenkey`" class="fixed inset-0" style="background-color: #00B140;" >
 
-        
+    </div>-->
+
+    <!-- Statusbar -->
+    <div x-show="action.segment != `chromakey`" class="z-40 fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
+        <img src="images/statusbar-left.svg">
+        <img src="images/statusbar-right.svg">
     </div>
 
+</div>
+</template>
 </div>
 
 <style>

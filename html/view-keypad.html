@@ -1,5 +1,8 @@
+<div>
+<template x-if="$store.actions.isVisible('keypad')">
 <div 
-    x-data="{action: $store.app.currentData}"
+    x-data="{action: $store.actions.packages['keypad'], keypad: {}, next: $store.actions.next, i18n: $store.i18n}"
+    x-effect="keypad = new Keypad(action);"
     class="fixed inset-0 bg-white"
 >
 
@@ -19,12 +22,12 @@
 
     <!-- Number -->
     <div id="numDisplayContainer" class="fixed flex flex-col justify-center items-center w-full px-8" style="top: 10%; height: 20%;">
-        <div id="numDisplay" x-text="action.typedKeypad" class="text-6xl font-medium text-nowrap" :style="{'fontSize': (action.typedKeypad && action.typedKeypad.length > 8? 64*(8/action.typedKeypad.length):64)+'px'}"></div>
+        <div id="numDisplay" x-text="keypad.typedKeypad" class="text-6xl text-black font-medium text-nowrap" :style="{'fontSize': `${keypad.fontSize}px`}">Foo</div>
     </div>
 
     <!-- Keypad -->
     <div class="fixed flex flex-col justify-between items-center left-4 right-4 rounded-2xl py-6 max-h-740:py-2" style="top: 30%; bottom: 5%; background-color: #E4E4E8;">
-        <div class="max-h-740:scale-75 max-h-740:-m-10" @click="appendNextCharacter()">
+        <div class="max-h-740:scale-75 max-h-740:-m-10" @click="keypad.appendNextCharacter()">
             <svg width="361" height="376" viewBox="0 0 361 376" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M65.8848 10.8281V48H61.1875V16.6934L51.7168 20.1465V15.9062L65.1484 10.8281H65.8848Z" fill="#3A3A3A"/>
                 <path d="M57.4473 73.3301C57.4473 73.1159 57.5133 72.9359 57.6455 72.79C57.7822 72.6396 57.9782 72.5645 58.2334 72.5645C58.4886 72.5645 58.6823 72.6396 58.8145 72.79C58.9512 72.9359 59.0195 73.1159 59.0195 73.3301C59.0195 73.5397 58.9512 73.7174 58.8145 73.8633C58.6823 74.0091 58.4886 74.082 58.2334 74.082C57.9782 74.082 57.7822 74.0091 57.6455 73.8633C57.5133 73.7174 57.4473 73.5397 57.4473 73.3301ZM61.1387 73.3301C61.1387 73.1159 61.2048 72.9359 61.3369 72.79C61.4736 72.6396 61.6696 72.5645 61.9248 72.5645C62.18 72.5645 62.3737 72.6396 62.5059 72.79C62.6426 72.9359 62.7109 73.1159 62.7109 73.3301C62.7109 73.5397 62.6426 73.7174 62.5059 73.8633C62.3737 74.0091 62.18 74.082 61.9248 74.082C61.6696 74.082 61.4736 74.0091 61.3369 73.8633C61.2048 73.7174 61.1387 73.5397 61.1387 73.3301ZM64.8301 73.3301C64.8301 73.1159 64.8962 72.9359 65.0283 72.79C65.165 72.6396 65.361 72.5645 65.6162 72.5645C65.8714 72.5645 66.0651 72.6396 66.1973 72.79C66.334 72.9359 66.4023 73.1159 66.4023 73.3301C66.4023 73.5397 66.334 73.7174 66.1973 73.8633C66.0651 74.0091 65.8714 74.082 65.6162 74.082C65.361 74.082 65.165 74.0091 65.0283 73.8633C64.8962 73.7174 64.8301 73.5397 64.8301 73.3301Z" fill="#999999"/>
@@ -50,7 +53,7 @@
                 <path d="M297.648 345.156L297.232 328.36L282.464 336.42L281.06 334.028L295.412 325.24L281.06 316.504L282.464 314.112L297.232 322.172L297.648 305.324H300.404L300.82 322.172L315.588 314.112L316.94 316.504L302.64 325.24L316.94 334.028L315.588 336.42L300.82 328.36L300.404 345.156H297.648Z" fill="#3A3A3A"/>
             </svg>
         </div>
-        <div class="max-h-740:scale-75" id="callButton">
+        <div class="max-h-740:scale-75" @click="next">
             <svg width="298" height="96" viewBox="0 0 298 96" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="148" cy="48" r="48" fill="#2CD948"/>
                 <path d="M132.25 30H141.25L145.75 41.25L140.125 44.625C142.535 49.5109 146.489 53.4653 151.375 55.875L154.75 50.25L166 54.75V63.75C166 64.9435 165.526 66.0881 164.682 66.932C163.838 67.7759 162.693 68.25 161.5 68.25C152.723 67.7166 144.445 63.9896 138.228 57.7721C132.01 51.5547 128.283 43.2767 127.75 34.5C127.75 33.3065 128.224 32.1619 129.068 31.318C129.912 30.4741 131.057 30 132.25 30Z" fill="white"/>
@@ -67,59 +70,21 @@
             </svg>
         </div>
     </div>
+
+    <!-- Statusbar -->
+    <div class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
+        <img src="images/statusbar-left.svg">
+        <img src="images/statusbar-right.svg">
+    </div>
+
+    <!-- Central alement -->
+    <div class="fixed flex items-center justify-center w-full bottom-3">
+        <div class="bg-gray-600 rounded-full" style="width: 112px; height: 5px;"></div>
+    </div>
+
 </div>
-
-<!-- Statusbar -->
-<div class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
-    <img src="images/statusbar-left.svg">
-    <img src="images/statusbar-right.svg">
+</template>
 </div>
-
-<!-- Central alement -->
-<div class="fixed flex items-center justify-center w-full bottom-3">
-    <div class="bg-gray-600 rounded-full" style="width: 112px; height: 5px;"></div>
-</div>
-
-<script defer>
-
-    Alpine.store('app').patchCurrent('typedKeypad', "");
-    Alpine.store('app').patchCurrent('nextIndex', 0);
-
-    patchBack({key:'typedKeypad', value: ""});
-
-    function appendNextCharacter() {
-        
-        const data = Alpine.store('app').currentData;
-        
-        if (data.nextIndex < data.keypad.length) {
-
-            patchBack({key:'typedKeypad', value: data.typedKeypad + data.keypad[data.nextIndex]});
-
-            Alpine.store('app').patchCurrent('typedKeypad', data.typedKeypad + data.keypad[data.nextIndex]);
-            Alpine.store('app').patchCurrent('nextIndex', data.nextIndex + 1);
-        }
-    }
-
-    document.getElementById('callButton').addEventListener('click', () => {
-        if(Alpine.store('app').currentData.nextIndex >= 1) {
-            const event = new CustomEvent('scenario:nextAction', { detail: {}});
-            window.dispatchEvent(event);
-
-            patchBack({nextAction: true});
-        }
-    });
-
-    // Font size adjustments
-    function adjustFontSize() {
-        const numDisplay = document.getElementById("numDisplay");
-
-        if(numDisplay.innerText.length > 8) {
-            var fontsize = 64 * 8/numDisplay.innerText.length;
-            numDisplay.style.fontSize = fontsize+'px';
-        }
-    }
-
-</script>
 
 <style>
     #countdown {

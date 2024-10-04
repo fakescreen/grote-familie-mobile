@@ -5,6 +5,7 @@ module.exports = {
     "./**/*.{html,js}",
     "./index.html"
   ],
+  safelist: ['blur-2xl'],
   theme: {
     extend: {
       fontFamily: {
@@ -20,6 +21,9 @@ module.exports = {
         notification: '0 0 0 2px rgba(0,0,0, .2)',
         notificationDark: '0 2px 3px -2px rgba(255,255,255, .2)',
         modal: '0 4px 64px rgba(0, 0, 0, 0.24)'
+      },
+      transitionDuration: {
+        '400': '400ms'
       },
       screens: {
         'max-h-740': {'raw': '(max-height: 740px)'},

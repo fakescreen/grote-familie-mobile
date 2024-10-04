@@ -1,5 +1,14 @@
-<div id="contactView" x-data="{action: $store.app.packages[packageSet], i18n: $store.i18n}" class="fixed inset-0" style="background-color: #E4E4E8;">
+<div>
+<template x-if="$store.actions.isVisible('contact')">
+<div 
+    x-data="{action: $store.actions.packages['contact'], next: $store.actions.next, i18n: $store.i18n}"
+    class="fixed inset-0 bg-[#E4E4E8]"
+    @click="next"
+>
 
+    <!--
+    <div id="contactView" x-data="{action: $store.app.packages[packageSet], i18n: $store.i18n}" class="fixed inset-0" style="background-color: #E4E4E8;">
+    -->
     <!-- Top nav -->
     <div class="fixed top-14 left-0 justify-between flex w-full px-5">
         <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -125,22 +134,27 @@
             </svg>    
         </div>
     </div>
+
+    <!-- Statusbar -->
+    <div class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
+        <img src="images/statusbar-left.svg">
+        <img src="images/statusbar-right.svg">
+    </div>
+
+</div>
+</template>
 </div>
 
-<!-- Statusbar -->
-<div class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
-    <img src="images/statusbar-left.svg">
-    <img src="images/statusbar-right.svg">
-</div>
+
 
 <script defer>
 
-    document.getElementById('contactView').addEventListener('click', () => {
+   /* document.getElementById('contactView').addEventListener('click', () => {
         const event = new CustomEvent('scenario:nextAction', { detail: {}});
         window.dispatchEvent(event);
 
         patchBack({nextAction: true});
-    }); 
+    }); */
 
 </script>
 

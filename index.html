@@ -12,55 +12,35 @@
     <link href="css/build.css" rel="stylesheet">
     <script src="js/htmx.1.9.10.min.js"></script>
     <script defer src="js/alpinejs.3.x.x.min.js"></script>
+    <script src="js/mock.js"></script>
     <script src="js/simulator.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/views/call.js"></script>
+    <script src="js/views/contact.js"></script>
+    <script src="js/views/external.js"></script>
+    <script src="js/views/homescreen.js"></script>
+    <script src="js/views/keypad.js"></script>
+    <script src="js/views/lockscreen.js"></script>
+    <script src="js/views/special.js"></script>
 </head>
-<body class="bg-cover bg-no-repeat bg-black font-sans">
+<body class="bg-cover bg-no-repeat bg-black font-sans"  x-data="$store.actions" x-effect="if (loaded || manifest.loaded) await populate()">
 
-    <div x-data="Alpine.store('app')">
-   
-        <!-- Page A -->
-        <div id="pageA"
-            hx-target="#pageA"
-            x-data="{packageSet: 'pageA'}"
-            x-show="currentPage==='pageA'"
-            x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="transform translate-x-full opacity-0"
-            x-transition:enter-end="transform translate-x-0 opacity-100"
-            x-transition:leave="transition ease-in duration-300"
-            x-transition:leave-start="transform translate-x-0 opacity-100"
-            x-transition:leave-end="transform -translate-x-full opacity-0"
-            class="fixed inset-0"
-        >   
-        </div>
+    <template x-for="(view, index) in views" :key="view">
+        <div 
+            :id="`view-${view}`"
+            class="fixed inset-0 text-white bg-black transition-all ease-in-out duration-400" 
+            :class="Alpine.store('actions').transition(view)"
+        ></div>
+    </template>
     
-        <!-- Page B -->
-        <div id="pageB"
-            hx-target="#pageB"
-            x-data="{packageSet: 'pageB'}"
-            x-show="currentPage==='pageB'"
-            x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="transform translate-x-full opacity-0"
-            x-transition:enter-end="transform translate-x-0 opacity-100"
-            x-transition:leave="transition ease-in duration-300"
-            x-transition:leave-start="transform translate-x-0 opacity-100"
-            x-transition:leave-end="transform -translate-x-full opacity-0"
-            class="fixed inset-0"
-        >  
-        </div>
-    </div>
-
-    <!-- Notifications area  
-        x-show="index==0"
-        class="slide-and-fade"
-    -->
     <div
-        x-data="{notif: Alpine.store('notifications'), i18n: $store.i18n}" 
-        class="notifications absolute flex flex-col h-48 items-center space-y-1 overflow-hidden"
+        x-data="{notif: Alpine.store('notifications'), currentView: Alpine.store('actions').current.view, i18n: $store.i18n}"
+        x-effect="currentView = Alpine.store('actions').current.view"
+        class="notifications absolute flex flex-col h-48 items-center space-y-1  z-40"
         class=""
         :class="{
-            'bottom-1/4 h-1/2 left-2 right-2 lock flex flex-col justify-center items-center': notif.lockscreen, 
-            'pt-10 se:pt-6 left-0 right-0 px-2 no-lock': !notif.lockscreen}"   
+            'bottom-1/4 h-64 left-2 right-2 flex flex-col justify-center items-center': currentView == 'lockscreen', 
+            'overflow-hidden pt-10 se:pt-6 left-0 right-0 px-2 no-lock': currentView != 'lockscreen'}"   
     >
         <template x-for="(notification, index) in notif.list" :key="index" >
             <div
@@ -84,88 +64,39 @@
                 <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
             </div>
         </template>
-    </div>  
-    <style>
+    </div> 
+     
+<style>
+    .no-lock.notifications > div {
+        margin-top: -74px !important;
+        opacity: 1;
+    }
 
-        .no-lock.notifications > div {
-            margin-top: -74px !important;
-            opacity: 1;
-        }
+    .no-lock.notifications > div.first {
+        transition: margin 0.6s ease;
+        margin-top: 8px !important;
+    }
 
-        .no-lock.notifications > div.first {
-            transition: margin 0.6s ease;
-            margin-top: 8px !important;
-        }
-
-        .no-lock.notifications > div.faded {
-            transition: opacity 0.4s ease;
-            margin-top: 8px !important;
-            opacity: 0.002;
-        }
-
-        
-    </style>
-
+    .no-lock.notifications > div.faded {
+        transition: opacity 0.4s ease;
+        margin-top: 8px !important;
+        opacity: 0.002;
+    }
+</style>
 
 <script defer>
 
-document.addEventListener('alpine:init', () => {
+    const manifest = { loaded: false };
 
-    Alpine.store('app', {
-        currentPage: null,
-        packages: {
-            'pageA':{}, 
-            'pageB':{}
-        },
-        showStatusbar: true,
-        currentData: {},
-        updateCurrentPage: function(view, data={}) {
-            this.currentData = {...data};
-            
-            this.currentPage = (this.currentPage != 'pageA')? 'pageA': 'pageB'; 
-            this.packages[this.currentPage] = data;
+    document.addEventListener('alpine:init', () => {
 
-            Alpine.store('notifications').lockscreen = (view=="lockscreen");
-            
-            const viewURL = `html/view-${view}.html`;
-            htmx.ajax('GET', viewURL, `#${this.currentPage}`);
-            
-            this.showStatusbar = (view!="sleep");
-        },
-        patchCurrent: function(key, value) {
-            
-            this.currentData[key] = value;
+        // Use mock data when required
+        if(!window.location.href.includes("scene")) 
+        {
+            var message = mock;
+            window.postMessage(message, window.location.origin);
         }
     });
-
-    Alpine.store('notifications', {
-        list: [],
-        lockscreen: false,
-        addNotification: function(item) {
-            
-            this.list.unshift({ ...item });
-            setTimeout(() => { this.updateSiblingClasses(); }, 24);
-        },
-        updateSiblingClasses: function() {
-            this.list.forEach((notification, index) => {
-                notification.faded = index >= 1;
-                notification.first = !index;
-
-                if(notification.timeout) this.timeoutNotification(notification);      
-            });
-        },
-        timeoutNotification: function(notification) {
-            setTimeout(() => {
-                notification.faded = true;
-                notification.first = false;
-            }, notification.timeout *1000);
-        },
-        clearNotifications: function() {
-            this.list = [];
-        },
-
-    });
-});
 
 </script>
 </body>

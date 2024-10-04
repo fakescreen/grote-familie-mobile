@@ -1,7 +1,15 @@
-<div x-data="{action: $store.app.packages[packageSet], i18n: $store.i18n}">
+<div>
+<template x-if="$store.actions.isVisible('special')">
+<div 
+    x-data="{action: $store.actions.packages['special'], i18n: $store.i18n, special: {} }"
+    x-effect="special = new Special(action);"
+    class="transition-opacity duration-1000"
+    :style="`opacity:${special.viewOpacity};`"
+>
 
-    <div x-show="action.segment == `emergency`"
-        class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl opacity-25" 
+    <div x-show="action.segment == `emergency` || action.segment == `alarm`"
+        class="fixed inset-0 bg-cover bg-center bg-no-repeat" 
+        :class="action.segment == `emergency`? `opacity-25 filter blur-2xl `: `opacity-20 bg-slate-900`"
         :style="action.background? `background-image: url(${action.background});`: `background-image: linear-gradient(to bottom, #666666, #1a1a1a);`"
     ></div>
 
@@ -11,7 +19,7 @@
         <div class="bg-white/20 rounded-full" style="width: 68%; height: 8px;">
             <div class="bg-white rounded-full loader" style="width: 0%; height: 8px;"></div>
         </div>
-    </div> 
+    </div>
 
     <!-- No Battery -->
     <div x-show="action.segment == `battery`" class="fixed top-0 left-0 bottom-8 flex flex-col justify-center items-center w-full ">
@@ -34,9 +42,8 @@
         <div class="fixed bottom-8">
             <div class="text-white/40 text-lg font-medium text-center"  x-text="action.animated? i18n.t('charging') : i18n.t('please-charge')"></div>
         </div>
-    </div> 
+    </div>
 
-    <!-- Call Area - Emergency -->
     <div x-show="action.segment == `emergency`" class="fixed top-0 left-0 bottom-48 flex flex-col justify-center items-center w-full ">
 
         <div class="relative flex justify-center items-center">
@@ -44,14 +51,65 @@
                 <circle cx="64" cy="64" r="64" fill="white"/>
             </svg>
             <div class="z-10 border-4 w-32 h-32 border-white/90 rounded-full flex justify-center items-center" style="background-color: #F10404;">
-                <div id="countdown" class="text-7xl text-white font-medium">3</div>
+                <div x-text="action.countdown || 'SOS'" id="countdown" :class="action.countdown? 'text-7xl text-white font-medium': 'text-5xl text-white font-medium'"></div>
             </div>
         </div>
         
-        <div id="title-text" class="text-white font-bold text-4xl px-4" style="margin-top: 6%">SOS</div>
-        <div x-text="i18n.t('emergency')" id="subline-text" class="mt-1 text-white font-normal text-3xl px-4">
-            Emergency
+        <div id="title-text" x-text="action.countdown? 'SOS': i18n.t('emergency')" class="text-white font-bold text-4xl px-4" style="margin-top: 6%"></div>
+        <div x-text="i18n.t('emergency')" id="subline-text" :class="action.countdown? 'mt-1 text-white font-normal text-3xl px-4': 'mt-1 text-white/40 text-xl px-4'"></div>
+    </div> 
+
+    <!-- Alarm Clock -->
+    <div x-show="action.segment == `alarm`" class="fixed inset-0 flex flex-col justify-center items-center w-full" >
+        
+        <div class="flex flex-col items-center justify-end w-full pb-2 h-1/3 backdrop-blur bg-white/20 outline outline-2 outline-white/40 rounded-b-[80px]">
+            <div x-text="action.clock" class="font-light text-[98px] text-white"></div>
+            <div class="text-white flex items-center gap-2 font-medium text-3xl">
+                <svg width="48" height="49" viewBox="0 0 48 49" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 12.6441C34.4114 14.0363 36.4177 16.0337 37.8206 18.4389C39.2235 20.8441 39.9745 23.5737 39.9992 26.3581C40.024 29.1424 39.3217 31.885 37.9618 34.3147C36.6019 36.7445 34.6315 38.7773 32.2452 40.2122C29.859 41.6471 27.1396 42.4345 24.3559 42.4964C21.5721 42.5584 18.8204 41.8928 16.3727 40.5655C13.925 39.2381 11.8661 37.295 10.3994 34.9282C8.93275 32.5613 8.10914 29.8527 8.01 27.0701L8 26.5001L8.01 25.9301C8.10839 23.1716 8.91874 20.4854 10.3623 18.1327C11.8058 15.78 13.8335 13.8408 16.2482 12.5035C18.6629 11.1662 21.3824 10.4764 24.1426 10.501C26.9027 10.5256 29.6096 11.2639 32 12.6441ZM24 18.5001C23.4696 18.5001 22.9609 18.7108 22.5858 19.0858C22.2107 19.4609 22 19.9696 22 20.5001V26.5001L22.014 26.7341C22.0713 27.2206 22.3052 27.6691 22.6713 27.9946C23.0373 28.3201 23.5101 28.5 24 28.5001H28L28.234 28.4861C28.7205 28.4287 29.1691 28.1949 29.4946 27.8288C29.8201 27.4627 29.9999 26.9899 30 26.5001L29.986 26.2661C29.9287 25.7796 29.6948 25.331 29.3287 25.0055C28.9627 24.68 28.4899 24.5001 28 24.5001H26V20.5001L25.986 20.2661C25.9287 19.7796 25.6948 19.331 25.3287 19.0055C24.9627 18.68 24.4899 18.5001 24 18.5001Z" fill="white"/>
+                    <path d="M12.8238 6.88198C13.2351 6.57655 13.748 6.4406 14.2566 6.50218C14.7652 6.56375 15.2308 6.81816 15.5573 7.21293C15.8838 7.6077 16.0464 8.11273 16.0115 8.62385C15.9767 9.13498 15.747 9.61324 15.3698 9.95998L15.1758 10.12L9.67581 14.12C9.26465 14.4302 8.74965 14.5699 8.23809 14.5098C7.72652 14.4498 7.25784 14.1947 6.92968 13.7977C6.60151 13.4007 6.43916 12.8924 6.47644 12.3787C6.51372 11.865 6.74777 11.3854 7.12981 11.04L7.32381 10.88L12.8238 6.88198Z" fill="white"/>
+                    <path d="M32.3817 7.32399C32.6682 6.93004 33.0885 6.65416 33.5639 6.54811C34.0393 6.44206 34.537 6.51313 34.9637 6.74799L35.1757 6.88199L40.6757 10.882C41.0871 11.1812 41.369 11.6258 41.4641 12.1254C41.5592 12.6251 41.4604 13.1422 41.1877 13.5716C40.9151 14.0009 40.4891 14.3103 39.9964 14.4367C39.5037 14.5631 38.9814 14.4971 38.5357 14.252L38.3237 14.118L32.8237 10.118C32.6114 9.96343 32.4316 9.76855 32.2945 9.54449C32.1575 9.32042 32.0659 9.07156 32.0251 8.81212C31.9842 8.55267 31.9949 8.28772 32.0564 8.03238C32.1179 7.77705 32.2272 7.53634 32.3817 7.32399Z" fill="white"/>
+                </svg>
+                <span x-text="i18n.t('alarm')">Alarm</span>
+            </div>
         </div>
+
+        <div class="flex flex-col h-1/3 items-center justify-center" @click="special.snooze()">
+            <div class="relative">
+                
+                <svg class="z-10 absolute -left-4 -top-3.5 w-32 h-32 animate-ping opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="64" cy="64" r="64" fill="white"/>
+                </svg>
+                
+                <svg class="z-20" width="98" height="98" viewBox="0 0 98 98" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="49" cy="49" r="44" fill="#F10404"/>
+                    <circle cx="49" cy="49" r="46.5" stroke="white" stroke-opacity="0.2" stroke-width="5"/>
+                    <path d="M64.3305 36.902C65.2232 36.0093 65.2232 34.5621 64.3305 33.6695C63.4379 32.7768 61.9907 32.7768 61.098 33.6695L49 45.7675L36.902 33.6695C36.0093 32.7768 34.5621 32.7768 33.6695 33.6695C32.7768 34.5621 32.7768 36.0093 33.6695 36.902L45.7675 49L33.6695 61.098C32.7768 61.9907 32.7768 63.4379 33.6695 64.3305C34.5621 65.2232 36.0093 65.2232 36.902 64.3305L49 52.2325L61.098 64.3305C61.9907 65.2232 63.4379 65.2232 64.3305 64.3305C65.2232 63.4379 65.2232 61.9907 64.3305 61.098L52.2325 49L64.3305 36.902Z" fill="white"/>
+                </svg>
+            </div>
+            
+            <!--<svg class="absolute w-32 h-32 animate-ping opacity-60" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="64" cy="64" r="64" fill="white"/>
+            </svg>
+            <div class="z-10 border-4 w-32 h-32 border-white/90 rounded-full flex justify-center items-center" style="background-color: #F10404;">
+                <div id="countdown" class="text-7xl text-white font-medium">3</div>
+            </div>-->
+        </div>
+
+        <div class="flex flex-col h-1/3 items-center justify-center">
+            <svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
+                <circle cx="35" cy="35" r="32" fill="black" fill-opacity="0.3"/>
+                <circle cx="35" cy="35" r="33.5" stroke="white" stroke-opacity="0.8" stroke-width="3"/>
+                <path d="M26.2132 17.1177C26.7005 17.7877 26.5523 18.7258 25.8824 19.2131L20.3824 23.2131C19.7124 23.7003 18.7743 23.5522 18.287 22.8822C17.7997 22.2123 17.9479 21.2741 18.6178 20.7869L24.1178 16.7869C24.7878 16.2996 25.726 16.4477 26.2132 17.1177Z" fill="white" fill-opacity="0.9"/>
+                <path d="M29.5 32C29.5 32.8284 30.1716 33.5 31 33.5H35.3787L29.9394 38.9393C29.5104 39.3683 29.3821 40.0135 29.6142 40.574C29.8464 41.1345 30.3934 41.5 31 41.5H39C39.8285 41.5 40.5 40.8284 40.5 40C40.5 39.1716 39.8285 38.5 39 38.5H34.6214L40.0607 33.0607C40.4897 32.6317 40.618 31.9865 40.3859 31.426C40.1537 30.8655 39.6067 30.5 39 30.5H31C30.1716 30.5 29.5 31.1716 29.5 32Z" fill="white" fill-opacity="0.9"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M35 20.5C32.9645 20.5 30.949 20.9009 29.0684 21.6799C27.1879 22.4588 25.4792 23.6005 24.0398 25.0398C22.6005 26.4792 21.4588 28.1879 20.6799 30.0684C19.9009 31.949 19.5 33.9645 19.5 36C19.5 38.0355 19.9009 40.051 20.6799 41.9316C21.4588 43.8121 22.6005 45.5208 24.0398 46.9602C25.4792 48.3995 27.1879 49.5412 29.0684 50.3201C30.949 51.0991 32.9645 51.5 35 51.5C37.0355 51.5 39.051 51.0991 40.9316 50.3201C42.8121 49.5412 44.5208 48.3995 45.9602 46.9602C47.3995 45.5208 48.5412 43.8121 49.3201 41.9316C50.0991 40.051 50.5 38.0355 50.5 36C50.5 33.9645 50.0991 31.949 49.3201 30.0684C48.5412 28.1879 47.3995 26.4792 45.9602 25.0398C44.5208 23.6005 42.8121 22.4588 40.9316 21.6799C39.051 20.9009 37.0355 20.5 35 20.5ZM30.2165 24.4515C31.733 23.8233 33.3585 23.5 35 23.5C36.6415 23.5 38.267 23.8233 39.7835 24.4515C41.3001 25.0797 42.6781 26.0004 43.8388 27.1612C44.9996 28.3219 45.9203 29.6999 46.5485 31.2165C47.1767 32.733 47.5 34.3585 47.5 36C47.5 37.6415 47.1767 39.267 46.5485 40.7835C45.9203 42.3001 44.9996 43.6781 43.8388 44.8388C42.6781 45.9996 41.3001 46.9203 39.7835 47.5485C38.267 48.1767 36.6415 48.5 35 48.5C33.3585 48.5 31.733 48.1767 30.2165 47.5485C28.6999 46.9203 27.3219 45.9996 26.1612 44.8388C25.0004 43.6781 24.0797 42.3001 23.4515 40.7835C22.8233 39.267 22.5 37.6415 22.5 36C22.5 34.3585 22.8233 32.733 23.4515 31.2165C24.0797 29.6999 25.0004 28.3219 26.1612 27.1612C27.3219 26.0004 28.6999 25.0797 30.2165 24.4515Z" fill="white" fill-opacity="0.9"/>
+                <path d="M45.8824 16.7869C45.2124 16.2996 44.2743 16.4477 43.787 17.1177C43.2997 17.7877 43.4479 18.7258 44.1178 19.2131L49.6178 23.2131C50.2878 23.7003 51.226 23.5522 51.7132 22.8822C52.2005 22.2123 52.0523 21.2741 51.3824 20.7869L45.8824 16.7869Z" fill="white" fill-opacity="0.9"/>
+            </svg>
+
+            
+        </div>
+        <div class="bg-white rounded-full fixed left-1/2 -mx-14 bottom-3.5" style="width: 112px; height: 5px;"></div>
     </div> 
 
     <!-- Footer Bar - Ongoing -->
@@ -92,7 +150,7 @@
 
     <!-- Footer Bar - Emergency -->
     <div x-show="action.segment == `emergency`" class="fixed flex-col bottom-0 left-0 w-full flex items-center justify-between px-12 py-3">
-        <div id="emergency-timing">
+        <div id="emergency-timing" x-show="action.countdown">
         <!-- SVG icons container -->
         <svg width="294" height="70" viewBox="0 0 294 70" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="35" cy="35" r="32" fill="white" fill-opacity="0.2"/>
@@ -115,7 +173,7 @@
         </svg>
         </div>
 
-        <div id="emergency-ongoing" class="hidden" >
+        <div id="emergency-ongoing" x-show="!action.countdown" >
         <!-- SVG icons container -->
         <svg width="294" height="204" viewBox="0 0 294 204" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="148.255" cy="152" r="44.1942" fill="#F10404"/>
@@ -149,38 +207,17 @@
             <div class="bg-white rounded-full" style="width: 112px; height: 5px;"></div>
         </div>
     </div>
+
+    <!-- Statusbar -->
+    <div x-show="action.segment == `emergency`" class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
+
+        <img src="images/statusbar-left.svg">
+        <img src="images/statusbar-right.svg">
+    </div>
+
 </div>
-
-<!-- Statusbar -->
-<div x-show="action.segment == `emergency`" class="fixed top-3 se:top-1 left-4.5 right-4.5 flex items-center justify-between">
-    <img src="images/statusbar-left.svg">
-    <img src="images/statusbar-right.svg">
+</template>
 </div>
-
-<script defer>
-    special_script = Alpine.store('app').currentData;
-
-    if(special_script.segment == `emergency` && special_script.animated)
-    {
-        let countdown = 3
-        const timer = setInterval(() => {
-            if(--countdown >= 0) {
-                document.getElementById("countdown").innerText = countdown;
-            } else { 
-                document.getElementById("countdown").innerHTML = "<small>SOS</small>";
-                document.getElementById("title-text").innerText = "Emergency";
-                document.getElementById("subline-text").innerText = "Connected";
-
-                document.getElementById("subline-text").className = "mt-1 text-white/40 text-xl px-4";
-                document.getElementById("emergency-timing").className = "hidden";
-                document.getElementById("emergency-ongoing").className = "";
-                clearInterval(timer); 
-            }
-            
-        }, 1.5*1000);
-    }
-
-</script>
 
 <style>
     #countdown {
@@ -244,6 +281,6 @@
 
     .pulse-delayed {
         animation: pulse-delayed 1.8s infinite;
-        animation-delay: 0.4s; /* This adds a delay to the start of the animation */
+        animation-delay: 0.4s;
     }
 </style>
