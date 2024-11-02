@@ -39,6 +39,8 @@ document.addEventListener('alpine:init', () => {
 
         populate: async function () {
 
+            console.log("actions", this.manifest.actions)
+
             // Load i18n
             if(!Alpine.store('i18n').current(this.manifest?.i18n)){
                 await Alpine.store('i18n').loadLanguage(this.manifest.i18n);
@@ -121,8 +123,8 @@ document.addEventListener('alpine:init', () => {
         transition: function (view) {
             const style = this.transitions[view] || "push";
 
-            if(style == "push") return view == this.current.view? 'z-30 translate-x-0': view == this.past.view? 'z-20 -translate-x-full': 'z-10 translate-x-full';
-            if(style == "modal") return view == this.current.view? 'z-30 translate-y-0' : 'z-20 translate-y-full';
+            if(style == "push") return view == this.current.view? 'current z-30 translate-x-0': view == this.past.view? 'z-20 -translate-x-full': 'z-10 translate-x-full';
+            if(style == "modal") return view == this.current.view? 'current z-30 translate-y-0' : 'z-20 translate-y-full';
             if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
         },
 
@@ -166,7 +168,76 @@ document.addEventListener('alpine:init', () => {
         clearNotifications: function() {
             this.list = [];
         },
-    
+        response: function (notification, e) {
+            document.body.classList.add('responding');
+            
+            e.target.parentElement.querySelector('.respondable')?.classList.remove('respondable');
+            e.target.classList.add('respondable');
+
+            if(notification.segment == "text") {
+                setTimeout(() => { e.target.querySelector('input')?.focus(); }, 400);
+            }
+            else if(notification.segment == "audio") {
+                
+                notification.progress = 0;
+                notification.currentTime = this.convertAudioTime(+notification.audioDuration);
+
+                setTimeout(() => {
+                    this.startAudio(notification);
+                }, 600);
+            }
+        },
+        startAudio: function(n) {
+            n.progress = +n.audioDuration;
+            n.currentTime = this.convertAudioTime(n.progress-1);
+
+            const interval = setInterval(() => {
+                --n.progress;
+                n.currentTime = this.convertAudioTime(n.progress-1);
+
+                if(!n.progress) {
+                    n.playing = false;
+                    n.currentTime = this.convertAudioTime(+n.audioDuration);
+                    clearInterval(interval);
+                }
+                
+            }, 1000);
+        },
+        convertAudioTime: function(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+        },
+        handleInput: function(notification, e) {
+            notification.currentInput = Array.from(notification.responseText).slice(0, e.target.value.length).join('');
+        },
+        handleEnter: function(notification, e) {
+            e.target.parentElement.classList.add('opacity-40')
+            notification.currentInput = `${Alpine.store('i18n').t('sending')}...`;
+
+            // Clean up
+            setTimeout(() => { 
+                notification.currentInput = notification.responseText;
+                e.target.parentElement.classList.remove('opacity-40')
+                e.target.parentElement.classList.add('sent');
+
+               
+                
+            }, 800);
+
+            setTimeout(() => { 
+                document.body.classList.remove('responding');
+                e.target.parentElement.classList.remove('sent');
+                e.target.closest('.respondable')?.classList.remove('respondable');
+
+                notification.currentInput = "";
+                e.target.value = "";
+
+                e.target.blur();
+                
+            }, 5000);
+
+        },
     });
 });
 
@@ -338,4 +409,19 @@ function actionBack(type, package) {
 randint = function (min, max){
     if(typeof max !== 'number') max = max.length-1;
     return min + Math.round(Math.random()*(max-min));
+}
+
+// Internal navigating
+evaluateNextAction = function(notif) {
+            
+    const notifIndex = Alpine.store("actions").manifest.actions.findIndex(item => item.id === notif.id);
+    const matchIndex = Alpine.store("actions").manifest.actions.slice(notifIndex + 1).findIndex(item => item.type === notif.appType);
+    const actionIndex = matchIndex !== -1 ? notifIndex + 1 + matchIndex : false;
+    
+    if(actionIndex) {
+
+        notif.faded = true;
+        notif.first = false;
+        Alpine.store('actions').setAction(actionIndex, true);
+    }
 }

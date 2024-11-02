@@ -21,7 +21,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         t: function (key) {
-            return this.translations[key] || this.translations['en'][key] || key;
+            return this.translations[key] || (this.translations['en'] && this.translations['en'][key]) || key;
         }
     });
 });

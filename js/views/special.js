@@ -27,11 +27,11 @@ class Special {
 
         if(this.action.segment == `booting` && this.action.timeout) {
             
-            console.log("booting with timeout", Number(this.action.timeout) * 1000 + 1, this.action)
+            //console.log("booting with timeout", Number(this.action.timeout) * 1000 + 1, this.action)
 
-            this.timeout = setTimeout(() => {
+            /*this.timeout = setTimeout(() => {
                 Alpine.store('actions').setAction(0, false);
-            }, Number(this.action.timeout) * 1000 + 1);
+            }, Number(this.action.timeout) * 1000 + 1);*/
         }
     }
  }

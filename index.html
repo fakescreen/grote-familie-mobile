@@ -30,38 +30,82 @@
             :id="`view-${view}`"
             class="fixed inset-0 text-white bg-black transition-all ease-in-out duration-400" 
             :class="Alpine.store('actions').transition(view)"
+            @click="document.body.classList.remove('responding');"
         ></div>
     </template>
     
     <div
         x-data="{notif: Alpine.store('notifications'), currentView: Alpine.store('actions').current.view, i18n: $store.i18n}"
         x-effect="currentView = Alpine.store('actions').current.view"
-        class="notifications absolute flex flex-col h-48 items-center space-y-1  z-40"
-        class=""
+       
+        class="notifications absolute flex flex-col h-48 items-center space-y-1 z-40"
         :class="{
             'bottom-1/4 h-64 left-2 right-2 flex flex-col justify-center items-center': currentView == 'lockscreen', 
-            'overflow-hidden pt-10 se:pt-6 left-0 right-0 px-2 no-lock': currentView != 'lockscreen'}"   
+            'overflow-hidden pt-10 se:pt-6 left-0 right-0 px-2 no-lock': currentView != 'lockscreen'}"
     >
         <template x-for="(notification, index) in notif.list" :key="index" >
             <div
                 :class="{'faded': notification.faded, 'first': notification.first}"    
-                class="w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between shadow-notification dark:shadow-notificationDark"
+                class="notification w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg shadow-notification dark:shadow-notificationDark"
+                @click="if(!notification.response) evaluateNextAction(notification)"
+                @touchstart="if(notification.response) timer = setTimeout(() => { notif.response(notification, $event) }, 360)"
+                @touchend="if(notification.response) clearTimeout(timer);"
             >
-                <div class="flex space-x-3 items-center">
-                    <!-- Left-side image -->
-
-                    <div x-show="notification.avatar? true: false" class="border-cyan-500 border rounded-full p-1">
-                        <img :src="notification.avatar" alt="Profile" class="rounded-full object-cover w-12 h-12">
+                <div class="flex items-center justify-between px-4 py-3 touch-none">
+                    <div class="flex space-x-3 items-center">
+                        
+                        <!-- Left-side image -->
+                        <div x-show="notification.avatar? true: false" class="border-cyan-500 border rounded-full p-1">
+                            <img :src="notification.avatar" alt="Profile" class="rounded-full object-cover w-12 h-12">
+                        </div>
+                        
+                        <!-- Two lines of text -->
+                        <div class="flex-1 min-w-0">
+                            <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? notification.segment == `phone`? notification.opponent: `${i18n.t('from')} ${notification.opponent}`: `${i18n.t('from')} Unknown`"></div>
+                            <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="notification.segment === 'audio'? i18n.t('voicemessage'): notification.text"></div>
+                        </div>
                     </div>
-                    
-                    <!-- Two lines of text -->
-                    <div class="flex-1 min-w-0">
-                        <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="notification.opponent? notification.segment == `phone`? notification.opponent: `${i18n.t('from')} ${notification.opponent}`: `${i18n.t('from')} Unknown`"></div>
-                        <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="notification.text"></div>
-                    </div>
+                    <!-- Right-side image -->
+                    <img :src="`images/apps/${notification.appType}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
                 </div>
-                <!-- Right-side image -->
-                <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
+
+                <template x-if="notification.segment === 'text'">
+                    <div x-init="notification.currentInput = ''; notification.rec = false;" class="response-field bg-white rounded-b-lg border-black/15 flex items-center transition-all gap-2 px-3 touch-none">
+                        <img src="images/icons/icon-respond.svg" />
+                        <input 
+                            x-on:input="notif.handleInput(notification, $event)" 
+                            x-on:keydown.enter="notif.handleEnter(notification, $event)"
+                            class="h-7 ml-9 px-2 absolute focus:outline-none opacity-0"
+                            type="search"
+                        />
+                        <div 
+                            x-text="notification.currentInput || `${i18n.t('message')}...`" 
+                            class="h-7 px-2 border-l border-black/15 flex-grow text-lg cursor-blink"
+                            :class="notification.currentInput? ``: `text-slate-400`"
+                        ></div>
+                    </div>
+                </template>
+
+                <template x-if="notification.segment === 'audio'">
+                    <div class="response-field bg-black/5 rounded-b-lg border-black/15 flex items-center transition-all gap-2 px-3">
+                        <div class="border-r border-black/15 pr-2.5 mr-[4px]" @click="notification.rec = !notification.rec; console.log('rec', notification.rec)">
+                            <img src="images/response-slide-audio.svg" />
+                        </div>
+
+                        <div class="bg-white px-2.5 py-1.5 rounded-full flex-grow flex gap-2 items-center overflow-hidden transition-all duration-300" :style="notification.rec ? 'width: 44px;' : 'width: auto;'">
+                            <img x-show="!notification.progress" src="images/icons/icon-play.svg" @click="notif.startAudio(notification)" />
+                            <img x-show="notification.progress" src="images/icons/icon-pause.svg" />
+                            <div class="h-0.5 pr-3 bg-black/20 flex-grow rounded">
+                                <div 
+                                    class="progress-indicator rounded-full bg-[#00D62A] h-3.5 w-3.5 -mt-1.5 transition-all ease-linear" 
+                                    :class="notification.progress? `ml-[100%]`: `ml-0`" 
+                                    :style="notification.progress? `transition-duration: ${notification.audioDuration}s`:`transition-duration: 0s`"
+                                ></div>
+                            </div>
+                            <div x-text="notification.currentTime" class="w-11 text-lg"></div>
+                        </div>
+                    </div>
+                </template>
             </div>
         </template>
     </div> 
@@ -81,6 +125,49 @@
         transition: opacity 0.4s ease;
         margin-top: 8px !important;
         opacity: 0.002;
+    }
+
+    body.responding div.current {
+        filter: blur(40px);
+    }
+
+    .response-field {
+        height: 0px;
+        overflow: hidden;
+    }
+
+    .response-field.sent div {
+        padding-left: 14px;
+        background-color: #00CA28;
+        border-width: 0;
+        border-radius: 20px;
+        outline: 3px solid #00CA28;
+        color: white;
+    }
+
+    .response-field.sent div::after {
+        content: "";
+    }
+
+    body.responding .respondable .response-field, .response-field-dev {
+        height: 52px;
+        border-top-width: 1px;
+    }
+
+    body.responding .notification:not(.respondable) {
+        display: none;
+    }
+
+    .cursor-blink::after {
+        content: "|";
+        opacity: 1;
+        animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+        to {
+            opacity: 0;
+        }
     }
 </style>
 

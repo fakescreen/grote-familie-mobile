@@ -16,8 +16,11 @@
     <!-- Booting -->
     <div x-show="action.segment == `booting`" class="fixed top-0 left-0 bottom-8 flex flex-col justify-center items-center w-full ">
 
-        <div class="bg-white/20 rounded-full" style="width: 68%; height: 8px;">
-            <div class="bg-white rounded-full loader" style="width: 0%; height: 8px;"></div>
+        <div class="bg-white/20 rounded-full loadend" :style="`animation-delay: ${action.timeout || 9999}s; width: 68%; height: 8px;`">
+            <div  
+                class="bg-white rounded-full loader" 
+                :style="`animation: loader ${action.timeout || 4}s forwards; width: 0%; height: 8px;`"    
+            ></div>
         </div>
     </div>
 
@@ -270,6 +273,15 @@
     }
     }
 
+    @keyframes load-end {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+    }
+
     .pulse {
         animation: pulse 1.8s infinite;
     }
@@ -277,6 +289,10 @@
     .loader {
         animation: loader 4s;
         animation-fill-mode: forwards;
+    }
+
+    .loadend {
+        animation: load-end 0.24s forwards;
     }
 
     .pulse-delayed {

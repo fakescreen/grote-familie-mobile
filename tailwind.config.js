@@ -32,5 +32,17 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    function ({ addUtilities }) {
+      addUtilities({
+        '.touch-none': {
+          'pointer-events': 'none',
+          '-webkit-user-select': 'none',
+          'user-select': 'none',
+          '-webkit-touch-callout': 'none',
+          'touch-action': 'manipulation',
+        },
+      })
+    }
+  ],
 }

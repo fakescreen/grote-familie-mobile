@@ -1,6 +1,6 @@
 // Example data
 const mock = {
-    "autoStart": true,
+    "autoStart": false,
     "id": 1,
     "init":"lockscreen",
     "opponent":"Unknown",
@@ -13,56 +13,38 @@ const mock = {
     "playing": false,
     "actions":[
         
-        
+        {
+            "info":"That's ok",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            
+            "id":"message-2",
+            "type":"notification",
+            "segment":"text",
+            "text":"Hello Daddy 🥰",
+            "responseText": "please call me Dad.",
+            "appType": "messages",
+            "response": true,
+            "opponent":"Fred",
+            "interval": 0,
+            "timeout": 0
+        },
 
         {
             "info":"That's ok",
             "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
             
-            "id":"message-2",
+            "id":"message-1",
             "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (10)",
-            "opponent":"Fred",
+            "segment":"audio",
+            "text":"🎤 Voice message",
+            "appType": "messages",
+            "response": true,
+            "audioDuration": "3",
+            "opponent":"Fredo",
             "interval": 0,
-            "timeout": 4
+            "timeout": 0
         },
-        {
-            "info":"That's ok",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            
-            "id":"message-2",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (10)",
-            "opponent":"Fred",
-            "interval": 1,
-            "timeout": 4
-        },
-        {
-            "info":"That's ok",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            
-            "id":"message-2",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (10)",
-            "opponent":"Fred",
-            "interval": 1,
-            "timeout": 4
-        },
-        {
-            "info":"That's ok",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            
-            "id":"message-2",
-            "type":"notification",
-            "segment":"phone",
-            "text":"Missed call (10)",
-            "opponent":"Fred",
-            "interval": 1,
-            "timeout": 4
-        },
+        
 
         /* Call */
         {
@@ -77,6 +59,8 @@ const mock = {
             "sos": false,
             "interval": 0
         },
+
+        
         /* Special - Emergency 
         { 
             "animated": false,
