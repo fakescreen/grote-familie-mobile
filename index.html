@@ -88,12 +88,21 @@
 
                 <template x-if="notification.segment === 'audio'">
                     <div class="response-field bg-black/5 rounded-b-lg border-black/15 flex items-center transition-all gap-2 px-3">
-                        <div class="border-r border-black/15 pr-2.5 mr-[4px]" @click="notification.rec = !notification.rec; console.log('rec', notification.rec)">
-                            <img src="images/response-slide-audio.svg" />
+                        <div class="border-black/15 pr-2.5 mr-1"
+                            :class="!notification.rec ? 'border-r': 'bg-[#1BBCFA] flex-grow rounded-full flex items-center p-1.5'"
+                            @click="notification.rec = true">
+
+                            <img x-show="!notification.rec" src="images/response-slide-audio.svg" />
+
+                             <img x-show="notification.rec" src="images/icons/icon-trash-x.svg" class="opacity-50" />
+                            <div x-show="notification.rec" x-text="'0:23'" class="flex-grow text-lg text-center"></div>
+                            <img x-show="notification.rec" src="images/icons/icon-audio.svg" />
+                            
                         </div>
 
-                        <div class="bg-white px-2.5 py-1.5 rounded-full flex-grow flex gap-2 items-center overflow-hidden transition-all duration-300" :style="notification.rec ? 'width: 44px;' : 'width: auto;'">
-                            <img x-show="!notification.progress" src="images/icons/icon-play.svg" @click="notif.startAudio(notification)" />
+                        <div class="bg-white px-2.5 py-1.5 rounded-full flex gap-2 items-center overflow-hidden transition-all duration-300" :class="notification.rec ? 'w-10' : 'flex-grow'">
+                            <img x-show="notification.rec" src="images/icons/icon-respond.svg" @click="notification.rec = false;" />
+                            <img x-show="!notification.progress" src="images/icons/icon-play.svg" @click="notif.startAudio(notification);" />
                             <img x-show="notification.progress" src="images/icons/icon-pause.svg" />
                             <div class="h-0.5 pr-3 bg-black/20 flex-grow rounded">
                                 <div 
