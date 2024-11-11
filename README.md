@@ -5,14 +5,18 @@ Simulator HTMX views for SetOps
 App is hand-crafted with HTMX, Alpine.js and Tailwind CSS.
 
 ### Installation
-Install the dependencies globally to keep the node_modules folder minimal.
-```npm install -g vite tailwindcss concurrently```
+Install the dependencies locally using yarn:
+```
+yarn install
+```
 
 ### Run
 Interestingly, only the CSS needs building.
 Building and watching for dev:
 
-```yarn```
+```
+yarn dev
+```
 
 For convenience, it already minifies for build, no additional `build` required.
 

@@ -14,6 +14,11 @@ module.exports = {
       spacing: {
         '4.5': '1.125rem',
       },
+      strokeWidth: {
+        '1': '1',
+        '1.5': '1.5',
+        '2': '2'
+      },
       backgroundImage: {
         'view-default': 'linear-gradient(to bottom, #666666, #1a1a1a)',
       },

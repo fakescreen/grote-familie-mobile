@@ -1,21 +1,196 @@
-<!-- notification.html -->
+<template x-for="(n, index) in notif.list" :key="index" >
+    <div
+        :class="{'faded': n.faded, 'first': n.first}"    
+        class="notification w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg shadow-notification dark:shadow-notificationDark"
+        @click.stop="if(!n.response) evaluateNextAction(n)"
+        @touchstart.stop="if(n.response && !n.expanded) {
+            timer = setTimeout(() => { n.expand($event) }, n.treshold); 
+            $el.children[1].classList.add('touch-none');
+        }"
+        @touchend.stop="if(n.response){ 
+            clearTimeout(timer); 
+            $el.children[1].classList.remove('touch-none');
+        }"
+    >
+        <div class="flex items-center justify-between px-4 py-3 touch-none">
+            <div class="flex space-x-3 items-center">
+                
+                <!-- Left-side image -->
+                <div x-show="n.avatar? true: false" class="border-cyan-500 border rounded-full p-1">
+                    <img :src="n.avatar" alt="Profile" class="rounded-full object-cover w-12 h-12">
+                </div>
+                
+                <!-- Two lines of text -->
+                <div class="flex-1 min-w-0">
+                    <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: `${i18n.t('from')} ${n.opponent}`: `${i18n.t('from')} Unknown`"></div>
+                    <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="n.segment === 'audio'? i18n.t('voicemessage'): n.text"></div>
+                </div>
+            </div>
+            <!-- Right-side image -->
+            <img :src="`images/apps/${n.appType}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
+        </div>
 
-<div x-data="{notification: $store.notifications.list[packageSet]}"
-    class="w-full bg-white bg-opacity-90 backdrop-blur-lg rounded-lg px-4 py-3 flex items-center justify-between"
-    style="box-shadow: 0 0 0 2px rgba(0,0,0, .2);"
->
-    <div class="flex space-x-3 items-center">
-        <!-- Left-side image -->
-        <div class="border-cyan-500 border rounded-full p-1">
-            <img :src="notification.avatar" alt="Profile" class="rounded-full" style="width: 48px; height: 48px;">
-        </div>
+        <!-- Response field -->
+        <div class="response-field flex items-center px-3 rounded-b-lg border-t border-black/15 transition-all touch-none" :class="n.segment=='text'? 'bg-white': 'bg-black/5'">
         
-        <!-- Two lines of text -->
-        <div class="flex-1 min-w-0">
-            <div class="font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="`From ${notification.opponent}`"></div>
-            <div class="text-gray-700 dark:text-gray-200 text-base truncate whitespace-nowrap" x-text="notification.text"></div>
+            <div class="flex-grow flex gap-2 items-center p-1.5 rounded-full" :class="n.sent? 'bg-green-500 px-3': n.state == 'rec'? 'bg-cyan-500': ''" @touchend.stop="if(n.state==`rec`) n.record(false)"> 
+                <svg x-show="n.state == 'rec'" class="w-7 h-7 stroke-white stroke-1.5 ml-1.5" :class="n.sent? `opacity-0`:`opacity-50`">
+                    <use href="images/icons.svg#trash-x-outline"></use>
+                </svg>
+                <div x-show="n.state == 'audio'" class="flex items-center flex-grow bg-white rounded-full gap-2 py-1.5 px-3">
+                    <svg class="w-6 h-6 fill-gray-700" @click="if(!n.progress) n.startAudio(n);">
+                        <use :href="`images/icons.svg#player-${n.progress? 'pause': 'play'}`"></use>
+                    </svg>
+                    
+                    <div class="h-0.5 pr-3 bg-black/20 flex-grow rounded">
+                        <div 
+                            class="progress-indicator rounded-full bg-[#00D62A] h-3.5 w-3.5 -mt-1.5 transition-all ease-linear" 
+                            :class="n.progress? `ml-[100%]`: `ml-0`" 
+                            :style="n.progress? `transition-duration: ${n.audioDuration}s`:`transition-duration: 0s`"
+                        ></div>
+                    </div>
+                    <div x-text="n.currentTime" class="text-xl">0:00</div>
+                </div>
+                <div x-show="n.state != 'audio'" x-text="n.currentInput" class="text-xl flex-grow" :class="{'text-white': n.sent || n.state=='rec', 'text-gray-900': n.state=='text' && !n.sent, 'text-center': n.state=='rec'}"></div>
+                <div x-show="n.state == 'audio'" class="border-l border-black/15 h-8"></div>
+                <div x-show="(n.state == 'rec' && !n.sendable) || n.state == 'audio' || (n.state=='text' && !n.sent)" 
+                    :class="n.state == 'audio'? 'bg-white rounded-full p-1': n.state == 'text'? 'pr-1.5 border-r border-black/10': 'pr-1.5'" @touchstart.stop="if(!n.progress && !n.sent) n.record(true)">
+                    <svg class="w-7 h-7 stroke-cyan-500 stroke-1.5 m-0.5" :class="n.state=='audio'? 'stroke-red-600': n.state=='text'? 'stroke-cyan-500': 'stroke-white'">
+                        <use href="images/icons.svg#microphone-outline"></use>
+                    </svg>
+                </div>
+                
+                <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @touchstart="if(n.sendable) n.send()">
+                    <use href="images/icons.svg#circle-arrow-up"></use>
+                </svg>
+
+                
+            </div>
+            <input 
+                    x-show="n.state == 'text'"
+                    x-on:input="n.handleInput($event)" 
+                    x-on:keydown.enter="if(n.sendable) n.send()"
+                    class="p-1.5 h-10 absolute focus:outline-none bg-white/0 text-xl z-50"
+                    :class="n.currentInput? `opacity-0`: ``"
+                    :placeholder="i18n.t('message') + '...'"
+                />
         </div>
+
+
+        <!--
+        <template x-if="n.segment === 'text'">
+            <div x-init="n.currentInput = ''; n.rec = false;" class="response-field bg-white rounded-b-lg border-black/15 flex items-center transition-all gap-2 px-3 touch-none">
+                <img src="images/icons/icon-respond.svg" />
+                <input 
+                    x-on:input="notif.handleInput(n, $event)" 
+                    x-on:keydown.enter="notif.handleEnter(n, $event)"
+                    class="h-7 ml-9 px-2 absolute focus:outline-none opacity-0"
+                    type="search"
+                />
+                <div 
+                    x-text="n.currentInput || `${i18n.t('message')}...`" 
+                    class="h-7 px-2 border-l border-black/15 flex-grow text-lg cursor-blink"
+                    :class="n.currentInput? ``: `text-slate-400`"
+                ></div>
+            </div>
+        </template>
+
+        <template x-if="n.segment === 'audio'">
+            <div class="response-field bg-black/5 rounded-b-lg border-black/15 flex items-center transition-all gap-2 px-3">
+                <div class="border-black/15 pr-2.5 mr-1"
+                    :class="!n.rec ? 'border-r': 'bg-[#1BBCFA] flex-grow rounded-full flex items-center p-1.5'"
+                    @click="n.rec = true">
+
+                    <img x-show="!n.rec" src="images/response-slide-audio.svg" />
+
+                     <img x-show="n.rec" src="images/icons/icon-trash-x.svg" class="opacity-50" />
+                    <div x-show="n.rec" x-text="'0:23'" class="flex-grow text-lg text-center"></div>
+                    <img x-show="n.rec" src="images/icons/icon-audio.svg" />
+                    
+                </div>
+
+                <div class="bg-white px-2.5 py-1.5 rounded-full flex gap-2 items-center overflow-hidden transition-all duration-300" :class="n.rec ? 'w-10' : 'flex-grow'">
+                    <img x-show="n.rec" src="images/icons/icon-respond.svg" @click="n.rec = false;" />
+                    <img x-show="!n.progress" src="images/icons/icon-play.svg" @click="notif.startAudio(n);" />
+                    <img x-show="n.progress" src="images/icons/icon-pause.svg" />
+                    <div class="h-0.5 pr-3 bg-black/20 flex-grow rounded">
+                        <div 
+                            class="progress-indicator rounded-full bg-[#00D62A] h-3.5 w-3.5 -mt-1.5 transition-all ease-linear" 
+                            :class="n.progress? `ml-[100%]`: `ml-0`" 
+                            :style="n.progress? `transition-duration: ${n.audioDuration}s`:`transition-duration: 0s`"
+                        ></div>
+                    </div>
+                    <div x-text="n.currentTime" class="w-11 text-lg"></div>
+                </div>
+            </div>
+        </template>
+    -->
     </div>
-    <!-- Right-side image -->
-    <img :src="`images/apps/${notification.segment}.png`" alt="Icon" class="rounded-md" style="width: 36px; height: 36px;">
-</div>
+</template>
+
+<style>
+
+    .no-lock.notifications > div {
+        margin-top: -74px !important;
+        opacity: 1;
+    }
+
+    .no-lock.notifications > div.first {
+        transition: margin 0.6s ease;
+        margin-top: 8px !important;
+    }
+
+    .no-lock.notifications > div.faded {
+        transition: opacity 0.4s ease;
+        margin-top: 8px !important;
+        opacity: 0.002;
+    }
+
+    .response-field {
+        height: 0;
+        border-top-width: 0;
+        overflow: hidden;
+    }
+
+    .response-field input {
+        display: none;
+    }
+
+    .response-field.sent div {
+        padding-left: 14px;
+        background-color: #00CA28;
+        border-width: 0;
+        border-radius: 20px;
+        outline: 3px solid #00CA28;
+        color: white;
+    }
+
+    .response-field.sent div::after {
+        content: "";
+    }
+
+    .responding .respondable .response-field {
+        height: 58px;
+        border-top-width: 1px;
+    }
+
+    .responding .respondable .response-field input {
+        display: block;
+    }
+
+    .responding .notification:not(.respondable) {
+        display: none;
+    }
+
+    .cursor-blink::after {
+        content: "|";
+        opacity: 1;
+        animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+        to {
+            opacity: 0;
+        }
+    }
+</style>
