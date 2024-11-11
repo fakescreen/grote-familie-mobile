@@ -5,11 +5,11 @@
         @click.stop="if(!n.response) evaluateNextAction(n)"
         @touchstart.stop="if(n.response && !n.expanded) {
             timer = setTimeout(() => { n.expand($event) }, n.treshold); 
-            $el.children[1].classList.add('touch-none');
+            //$el.children[1].classList.add('touch-none');
         }"
         @touchend.stop="if(n.response){ 
             clearTimeout(timer); 
-            $el.children[1].classList.remove('touch-none');
+            //$el.children[1].classList.remove('touch-none');
         }"
     >
         <div class="flex items-center justify-between px-4 py-3 touch-none">
@@ -33,7 +33,7 @@
         <!-- Response field -->
         <div class="response-field flex items-center px-3 rounded-b-lg border-t border-black/15 transition-all touch-none" :class="n.segment=='text'? 'bg-white': 'bg-black/5'">
         
-            <div class="flex-grow flex gap-2 items-center p-1.5 rounded-full" :class="n.sent? 'bg-green-500 px-3': n.state == 'rec'? 'bg-cyan-500': ''" @touchend.stop="if(n.state==`rec`) n.record(false)"> 
+            <div class="flex-grow flex gap-2 items-center p-1.5 rounded-full" :class="n.sent? 'bg-green-500 pl-4': n.state == 'rec'? 'bg-cyan-500': ''"> 
                 <svg x-show="n.state == 'rec'" class="w-7 h-7 stroke-white stroke-1.5 ml-1.5" :class="n.sent? `opacity-0`:`opacity-50`">
                     <use href="images/icons.svg#trash-x-outline"></use>
                 </svg>
@@ -54,7 +54,7 @@
                 <div x-show="n.state != 'audio'" x-text="n.currentInput" class="text-xl flex-grow" :class="{'text-white': n.sent || n.state=='rec', 'text-gray-900': n.state=='text' && !n.sent, 'text-center': n.state=='rec'}"></div>
                 <div x-show="n.state == 'audio'" class="border-l border-black/15 h-8"></div>
                 <div x-show="(n.state == 'rec' && !n.sendable) || n.state == 'audio' || (n.state=='text' && !n.sent)" 
-                    :class="n.state == 'audio'? 'bg-white rounded-full p-1': n.state == 'text'? 'pr-1.5 border-r border-black/10': 'pr-1.5'" @touchstart.stop="if(!n.progress && !n.sent) n.record(true)">
+                    :class="n.state == 'audio'? 'bg-white rounded-full p-1': n.state == 'text'? 'pr-1.5 border-r border-black/10': 'pr-1.5'" @touchstart.stop="console.log(n.progress); if(!n.progress && !n.sent) n.record()">
                     <svg class="w-7 h-7 stroke-cyan-500 stroke-1.5 m-0.5" :class="n.state=='audio'? 'stroke-red-600': n.state=='text'? 'stroke-cyan-500': 'stroke-white'">
                         <use href="images/icons.svg#microphone-outline"></use>
                     </svg>

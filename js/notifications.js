@@ -3,8 +3,9 @@ document.addEventListener('alpine:init', () => {
         list: [],
         lockscreen: false,
         responding: false,
+
         addNotification: function(item) {
-            console.log(item);
+            
             this.list.unshift(new Notification(item));
             setTimeout(() => { this.updateSiblingClasses(); }, 24);
         },
@@ -24,44 +25,50 @@ document.addEventListener('alpine:init', () => {
         clearNotifications: function() {
             this.list = [];
         },
+        endResponding: function() {
+            this.responding = false;
+            this.list.forEach(notification => { notification.blur(); });
+        }
     });
 });
 
 /* Notification */
 class Notification {
 
-    treshold = 300;
+    threshold = 300;
     expanded = false;
+    sendable = false;
+    sent = false;
+    currentInput = "";
+    progress = 0;
+    
 
     constructor(item) {
         Object.assign(this, item);
 
-        
+        this.el = null;
         this.state = this.segment;
-        this.sendable = false;
-        this.sent = false;
-
-        this.currentInput = "";
-        this.progress = 0;
-        this.playing = false;
         this.currentTime = this.convertAudioTime(+this.audioDuration);
     }
 
     expand(e) {
+        console.log(e)
         Alpine.store('notifications').responding = true;
+        this.el = e.target;
 
-        //this.expanded = true;
+        this.expanded = true;
         //e.target.parentElement.querySelector('.notifications')?.classList.add('overlay');
 
         //document.body.classList.add('responding');
-        e.target.parentElement.querySelector('.respondable')?.classList.remove('respondable');
-        e.target.classList.add('respondable');
+        this.el.parentElement.querySelector('.respondable')?.classList.remove('respondable');
+        this.el.classList.add('respondable');
         
-        //if(this.segment == "text") {
-        //    setTimeout(() => { e.target.querySelector('input')?.focus(); }, 400);
-        //} else 
-
-        if(this.segment == "audio") {
+        if(this.segment == "text") {
+            const input = e.target.querySelector('input');
+            input.value = "";
+            //setTimeout(() => { input.focus(); }, 480);
+        } 
+        else if(this.segment == "audio") {
             this.progress = 0;
             this.currentTime = this.convertAudioTime(+this.audioDuration);
             setTimeout(() => {
@@ -70,11 +77,23 @@ class Notification {
         }
     }
 
-    record(mode) {
-        this.state = "rec";
-        this.sendable = !mode;
+    blur() {
+        this.expanded = false;
+        this.sendable = false;
+        this.sent = false;
+        this.state = this.segment;
+        this.currentInput = "";
+        this.progress = 0;
+        this.playing = false;
+    }
 
-        if(mode) {
+    record() {
+        if(this.state != "rec") this.sendable = false;
+        else this.sendable = true;
+        
+        this.state = "rec";
+
+        if(!this.sendable) {
             this.progress = 0;
             this.currentInput = this.convertAudioTime(0);
 
