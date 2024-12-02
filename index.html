@@ -26,13 +26,15 @@
 </head>
 <body class="bg-cover bg-no-repeat bg-black font-sans"  x-data="$store.actions" x-effect="if (loaded || manifest.loaded) await populate()">
 
-    <template x-for="(view, index) in views" :key="view">
-        <div 
-            :id="`view-${view}`"
-            class="fixed inset-0 text-white bg-black transition-all ease-in-out duration-400" 
-            :class="Alpine.store('actions').transition(view)"
-        ></div>
-    </template>
+    <div class="transition-opacity" :class="sleep?`opacity-0`: `opacity-100`">
+        <template x-for="(view, index) in views" :key="view">
+            <div 
+                :id="`view-${view}`"
+                class="fixed inset-0 text-white bg-black transition-all ease-in-out duration-400" 
+                :class="Alpine.store('actions').transition(view)"
+            ></div>
+        </template>
+    </div>
     
     <div id="notifications-container"
         x-data="{notif: Alpine.store('notifications'), currentView: Alpine.store('actions').current.view, i18n: $store.i18n}"
@@ -70,7 +72,7 @@
                         
                         <!-- Two lines of text -->
                         <div class="flex-1 min-w-0">
-                            <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: `${i18n.t('from')} ${n.opponent}`: `${i18n.t('from')} Unknown`"></div>
+                            <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: n.opponent: `${i18n.t('from')} Unknown`"></div>
                             <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="n.segment === 'audio'? i18n.t('voicemessage'): n.text"></div>
                         </div>
                     </div>

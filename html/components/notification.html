@@ -22,7 +22,7 @@
                 
                 <!-- Two lines of text -->
                 <div class="flex-1 min-w-0">
-                    <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: `${i18n.t('from')} ${n.opponent}`: `${i18n.t('from')} Unknown`"></div>
+                    <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: n.opponent: `${i18n.t('from')} Unknown`"></div>
                     <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="n.segment === 'audio'? i18n.t('voicemessage'): n.text"></div>
                 </div>
             </div>
@@ -67,13 +67,13 @@
                 
             </div>
             <input 
-                    x-show="n.state == 'text'"
-                    x-on:input="n.handleInput($event)" 
-                    x-on:keydown.enter="if(n.sendable) n.send()"
-                    class="p-1.5 h-10 absolute focus:outline-none bg-white/0 text-xl z-50"
-                    :class="n.currentInput? `opacity-0`: ``"
-                    :placeholder="i18n.t('message') + '...'"
-                />
+                x-show="n.state == 'text'"
+                x-on:input="n.handleInput($event)" 
+                x-on:keydown.enter="if(n.sendable) n.send()"
+                class="p-1.5 h-10 absolute focus:outline-none bg-white/0 text-xl z-50"
+                :class="n.currentInput? `opacity-0`: ``"
+                :placeholder="i18n.t('message') + '...'"
+            />
         </div>
 
 

@@ -1,8 +1,8 @@
 // Example data
 const mock = {
-    "autoStart": false,
+    "autoStart": true,
     "id": 1,
-    "init":"lockscreen",
+    "init":"sleep",
     "opponent":"Unknown",
     "title":"Scene 1",
     "nickname":"D Jay",
@@ -12,6 +12,8 @@ const mock = {
     "background": "images/default/wallpaper-0.jpg",
     "playing": false,
     "actions":[
+
+        
         
         {
             "info":"That's ok",
@@ -22,11 +24,36 @@ const mock = {
             "segment":"text",
             "text":"Hello Daddy 🥰",
             "responseText": "please call me Dad.",
-            "appType": "messages",
-            "response": true,
+            "appType": "contact",
+            "response": false,
             "opponent":"Fred",
-            "interval": 0,
+            "interval": 2,
             "timeout": 0
+        },
+
+        {
+            "id":"1",
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            "opponent":"Father",
+            "type":"call",
+            "info":"From Father",
+            "segment":"incoming", // ended, incoming, missed, ongoing, outgoing
+            "timeout": 3,
+            "ongoing": false,
+            "sos": false,
+            "interval": 0
+        },
+
+        {
+            "clickable": true,
+            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
+            
+            "firstname": "Jamie",
+            "id":"contact-0",
+            "name": "Laster",
+            "nickname": "Jazz",
+            "phone": "-",
+            "type": "contact",
         },
 
         {
@@ -47,18 +74,7 @@ const mock = {
         
 
         /* Call */
-        {
-            "id":"1",
-            "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca",
-            "opponent":"Father",
-            "type":"call",
-            "info":"From Father",
-            "segment":"incoming", // ended, incoming, missed, ongoing, outgoing
-            "timeout": 3,
-            "ongoing": false,
-            "sos": false,
-            "interval": 0
-        },
+        
 
         
         /* Special - Emergency 

@@ -17,6 +17,7 @@ document.addEventListener('alpine:init', () => {
         loaded: false,
         manifest: {},
         views: [],
+        sleep: false,
         current: {
             view: '',
             package: {},
@@ -39,8 +40,6 @@ document.addEventListener('alpine:init', () => {
 
         populate: async function () {
 
-            console.log("actions", this.manifest.actions)
-
             // Load i18n
             if(!Alpine.store('i18n').current(this.manifest?.i18n)){
                 await Alpine.store('i18n').loadLanguage(this.manifest.i18n);
@@ -49,7 +48,15 @@ document.addEventListener('alpine:init', () => {
             // Define views
             this.views = [...new Set(this.manifest.actions.map(item => item.type).filter(type => type !== 'notification'))];
 
-            if(this.manifest.init != "action") {
+            const init = this.manifest.init;
+
+            if(init == "sleep") {
+                this.sleep = true;
+                this.manifest.init = "lockscreen";
+            }
+
+            // Preload start views
+            if(this.manifest.init != "action" && this.manifest.init != "sleep") {
                 this.views.unshift(this.manifest.init);
 
                 let { actions, ...start } = this.manifest;
@@ -75,12 +82,12 @@ document.addEventListener('alpine:init', () => {
         },
 
         setAction: function (index, play = false) {
-
+            
             let id = this.current.action = (index < this.manifest.actions.length)? index: index -1;
 
-            if(this.manifest.actions[id].type == "notification") 
+            if(this.manifest.actions[id].type == "notification") {
                 Alpine.store('notifications').addNotification(this.manifest.actions[id]);
-            else this.setView(id);
+            } else this.setView(id);
             
             if(play) this.setNextAction(++id, play);
             pingBack(id);
@@ -92,7 +99,7 @@ document.addEventListener('alpine:init', () => {
                 const interval = this.manifest.actions[id].interval;
                 
                 if(play && interval)
-                    setTimeout(() => { this.setAction(id, play); }, interval? interval * 1000: 1);    
+                    setTimeout(() => { this.sleep = false; this.setAction(id, play); }, interval? interval * 1000: 1);    
             }
         },
 
@@ -105,6 +112,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         patchCurrentSegment: function (segment) {
+            this.sleep = false;
+
             if(segment)
                 this.packages[this.current.view].segment = segment;
         },
@@ -123,9 +132,9 @@ document.addEventListener('alpine:init', () => {
         transition: function (view) {
             const style = this.transitions[view] || "push";
 
+            if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
             if(style == "push") return view == this.current.view? 'current z-30 translate-x-0': view == this.past.view? 'z-20 -translate-x-full': 'z-10 translate-x-full';
             if(style == "modal") return view == this.current.view? 'current z-30 translate-y-0' : 'z-20 translate-y-full';
-            if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
         },
 
         isVisible: function(view) {
@@ -165,11 +174,20 @@ window.addEventListener('message', async (event) => {
     
     } else if(message.patch) {
 
-        const index = Alpine.store('actions').manifest.actions.findIndex(action => action.id === message.patch.id);
+        console.log(message.patch)
+        if(message.patch.reset) {
+
+            Alpine.store('notifications').clearNotifications();
+            Alpine.store('actions').manifest = message.patch.pristine;
+            Alpine.store('actions').populate();
+        } 
+        else {
+            const index = Alpine.store('actions').manifest.actions.findIndex(action => action.id === message.patch.id);
         
-        if(index >= 0) {
-            Alpine.store('actions').setAction(index, message.patch.play);
-            Alpine.store('actions').patchCurrentSegment(message.patch?.segment)
+            if(index >= 0) {
+                Alpine.store('actions').setAction(index, message.patch.play);
+                Alpine.store('actions').patchCurrentSegment(message.patch?.segment)
+            }
         }
     }
 });
