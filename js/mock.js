@@ -1,24 +1,59 @@
 // Example data
 const mock = {
-    "autoStart": true,
+    "id": "7SZkRIwPBcbSeuyPmCM4",
+    "init": "sleep",
+    "mode": "light",
+    "nickname": "Father",
+    "title": "Sleep test",
+    "forceClick": false,
+    "i18n": "en",
+    "opponent": "Unknown",
+    "displayIcons": true,
+    "actions": [
+        {
+            "type": "notification",
+            "timerInterval": "10",
+            "segment": "text",
+            "timer": false,
+            "info": "Hello Daddy",
+            "response": false,
+            "order": 0,
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_creative_grungy_instagram_avatar_made_by_a_teenag_09488974-5646-4f02-af95-3c13981e58d5.png-1710854365795?alt=media&token=6a13883e-f8fb-436d-8eb7-b87a4ef32dc9",
+            "responseText": "",
+            "background": "images/default/wallpaper-2.jpg",
+            "timeout": false,
+            "text": "Hello Daddy",
+            "id": "k2Qqd63SHy7GcNjlDn5O",
+            "appType": "messages",
+            "animated": false,
+            "audioDuration": 4,
+            "opponent": "Miss K.",
+            "interval": 0
+        }
+    ],
+    "playing": true,
+    "background": "images/default/wallpaper-2.jpg",
+    "autoStart": false,
+    "lockscreenTime": false,
+    "lockscreen": "images/default/wallpaper-2.jpg"
+};
+
+const mockManual = {
+    "autoStart": false,
     "id": 1,
     "init":"sleep",
     "opponent":"Unknown",
     "title":"Scene 1",
     "nickname":"D Jay",
-    "i18n":"pt",
+    "i18n":"nl",
     "mode":"light",
     "displayIcons": true,
     "background": "images/default/wallpaper-0.jpg",
     "playing": false,
     "actions":[
-
-        
-        
         {
             "info":"That's ok",
             "avatar":"https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            
             "id":"message-2",
             "type":"notification",
             "segment":"text",

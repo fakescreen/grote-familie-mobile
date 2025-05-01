@@ -10,7 +10,7 @@
     <!-- Main Graphic -->
     <div class="flex flex-col justify-center items-center w-full px-11  mt-20 mb-10 space-y-10" >
 
-        <div x-text="`${i18n.t('welcome-back')}, ${action.nickname}`" class="text-white/75 text-xl font-medium"></div>
+        <div x-show="!action.lockscreenTime" x-text="`${i18n.t('welcome-back')}, ${action.nickname}`" class="text-white/75 text-xl font-medium"></div>
 
         <div x-show="!action.lockscreenTime" class="w-44 h-44 bg-black/5 p-2 rounded-full backdrop-blur">
             <svg width="164" height="164" viewBox="0 0 164 164" fill="none" xmlns="http://www.w3.org/2000/svg">

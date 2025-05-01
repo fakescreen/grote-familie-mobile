@@ -25,8 +25,9 @@
     <script src="js/notifications.js"></script>
 </head>
 <body class="bg-cover bg-no-repeat bg-black font-sans"  x-data="$store.actions" x-effect="if (loaded || manifest.loaded) await populate()">
-
-    <div class="transition-opacity" :class="sleep?`opacity-0`: `opacity-100`">
+    
+    <!-- Views -->
+    <div>
         <template x-for="(view, index) in views" :key="view">
             <div 
                 :id="`view-${view}`"
@@ -35,99 +36,12 @@
             ></div>
         </template>
     </div>
-    
-    <div id="notifications-container"
-        x-data="{notif: Alpine.store('notifications'), currentView: Alpine.store('actions').current.view, i18n: $store.i18n}"
-        x-effect="currentView = Alpine.store('actions').current.view"
-        :style="notif.responding? 'transition: backdrop-filter 0.4s ease-out':''"
-        class="notifications absolute flex flex-col items-center space-y-1 z-40 px-2 left-0 right-0"
-        :class="{
-            'h-64 bottom-1/4 ': !notif.responding && currentView == 'lockscreen',
-            'responding backdrop-blur-2xl inset-0': notif.responding,
-            'justify-center': currentView == 'lockscreen',
-            'h-48 overflow-hidden pt-10 se:pt-6 no-lock': currentView != 'lockscreen'}"
-        @touchstart="if(notif.responding) notif.endResponding()"
-    >
-        <template x-for="(n, index) in notif.list" :key="index" >
-            <div
-                :class="{'faded': n.faded, 'first': n.first}"    
-                class="notification w-full bg-white dark:bg-black dark:bg-opacity-60 bg-opacity-90 backdrop-blur-lg rounded-lg shadow-notification dark:shadow-notificationDark"
-                @click.stop="if(!n.response) evaluateNextAction(n)"
-                @touchstart.stop="console.log(n.response, n.expanded, n.threshold); if(n.response && !n.expanded) {
-                    
-                    timer = setTimeout(() => { n.expand($event);  }, n.threshold); 
-                    
-                }"
-                @touchend.stop="if(n.response){ 
-                    clearTimeout(timer); 
-                }"
-            >
-                <div class="flex items-center justify-between px-4 py-3 touch-none">
-                    <div class="flex space-x-3 items-center">
-                        
-                        <!-- Left-side image -->
-                        <div x-show="n.avatar? true: false" class="border-cyan-500 border rounded-full p-1">
-                            <img :src="n.avatar" alt="Profile" class="rounded-full object-cover w-12 h-12">
-                        </div>
-                        
-                        <!-- Two lines of text -->
-                        <div class="flex-1 min-w-0">
-                            <div class="dark:text-white font-semibold text-xl overflow-hidden overflow-ellipsis whitespace-nowrap" x-text="n.opponent? n.segment == `phone`? n.opponent: n.opponent: `${i18n.t('from')} Unknown`"></div>
-                            <div class="dark:text-gray-400 text-gray-700 text-base leading-tight" x-text="n.segment === 'audio'? i18n.t('voicemessage'): n.text"></div>
-                        </div>
-                    </div>
-                    <!-- Right-side image -->
-                    <img :src="`images/apps/${n.appType}.png`" alt="Icon" class="rounded-md ml-2" style="width: 36px; height: 36px;">
-                </div>
-        
-                <!-- Response field -->
-                <div class="response-field flex items-center px-3 rounded-b-lg border-t border-black/15 transition-all" :class="n.segment=='text'? 'bg-white': 'bg-black/5'">
-                
-                    <div class="flex-grow flex gap-2 items-center p-1.5 rounded-full" :class="n.sent? 'bg-green-500 px-3': n.state == 'rec'? 'bg-cyan-500': ''" > 
-                        <svg x-show="n.state == 'rec'" class="w-7 h-7 stroke-white stroke-1.5 ml-1.5 touch-none" :class="n.sent? `opacity-0`:`opacity-50`">
-                            <use href="images/icons.svg#trash-x-outline"></use>
-                        </svg>
-                        <div x-show="n.state == 'audio'" class="flex items-center flex-grow bg-white rounded-full gap-2 py-1.5 px-3">
-                            <svg class="w-6 h-6 fill-gray-700" @click="if(!n.progress) n.startAudio(n);">
-                                <use :href="`images/icons.svg#player-${n.progress? 'pause': 'play'}`"></use>
-                            </svg>
-                            
-                            <div class="h-0.5 pr-3 bg-black/20 flex-grow rounded touch-none">
-                                <div 
-                                    class="progress-indicator rounded-full bg-[#00D62A] h-3.5 w-3.5 -mt-1.5 transition-all ease-linear" 
-                                    :class="n.progress? `ml-[100%]`: `ml-0`" 
-                                    :style="n.progress? `transition-duration: ${n.audioDuration}s`:`transition-duration: 0s`"
-                                ></div>
-                            </div>
-                            <div x-text="n.currentTime" class="text-xl touch-none">0:00</div>
-                        </div>
-                        <div x-show="n.state != 'audio'" x-text="n.currentInput" class="text-xl flex-grow touch-none" :class="{'text-white': n.sent || n.state=='rec', 'text-gray-900': n.state=='text' && !n.sent, 'text-center': n.state=='rec'}"></div>
-                        <div x-show="n.state == 'audio'" class="border-l border-black/15 h-8"></div>
-                        <div x-show="(n.state == 'rec' && !n.sendable) || n.state == 'audio' || (n.state=='text' && !n.sent)" 
-                            :class="n.state == 'audio'? 'bg-white rounded-full p-1': n.state == 'text'? 'pr-1.5 border-r border-black/10': 'pr-1.5'" @touchstart.stop="if((n.state=='rec' || n.progress < 1) && !n.sent) n.record()">
-                            <svg class="w-7 h-7 stroke-cyan-500 stroke-1.5 m-0.5" :class="n.state=='audio'? 'stroke-red-600': n.state=='text'? 'stroke-cyan-500': 'stroke-white'">
-                                <use href="images/icons.svg#microphone-outline"></use>
-                            </svg>
-                        </div>
-                        
-                        <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @touchstart="if(n.sendable) n.send()">
-                            <use href="images/icons.svg#circle-arrow-up"></use>
-                        </svg>
-        
-                        <input 
-                            x-show="n.state == 'text'"
-                            x-on:input="n.handleInput($event)" 
-                            x-on:keydown.enter="if(n.sendable) n.send()"
-                            class="p-0.5 h-10 w-[60%] absolute focus:outline-none bg-white/0 text-xl z-50"
-                            :class="n.currentInput? `opacity-0`: ``"
-                            :placeholder="i18n.t('message') + '...'"
-                        />
-                    </div>
-                    
-                </div>
-            </div>
-        </template>
-    </div> 
+
+    <!-- Notifications -->
+    <section x-show="Alpine.store('notifications').list.length > 0" id="notifications"></section>
+
+    <!-- Sleep -->
+    <div class="absolute inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 `" @click="if(sleep) sleep = false;"></div>
 
 <style>
     .no-lock.notifications > div {

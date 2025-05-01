@@ -39,7 +39,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         populate: async function () {
-
+            
             // Load i18n
             if(!Alpine.store('i18n').current(this.manifest?.i18n)){
                 await Alpine.store('i18n').loadLanguage(this.manifest.i18n);
@@ -47,16 +47,15 @@ document.addEventListener('alpine:init', () => {
             
             // Define views
             this.views = [...new Set(this.manifest.actions.map(item => item.type).filter(type => type !== 'notification'))];
+            
+            // Preload start view
+            if(this.manifest.init != "action") {
+                
+                if(this.manifest.init == "sleep") {
+                    this.sleep = true;
+                    this.manifest.init = "lockscreen";
+                }
 
-            const init = this.manifest.init;
-
-            if(init == "sleep") {
-                this.sleep = true;
-                this.manifest.init = "lockscreen";
-            }
-
-            // Preload start views
-            if(this.manifest.init != "action" && this.manifest.init != "sleep") {
                 this.views.unshift(this.manifest.init);
 
                 let { actions, ...start } = this.manifest;
@@ -67,6 +66,8 @@ document.addEventListener('alpine:init', () => {
             this.views.forEach((view, key) =>
                 setTimeout(() => htmx.ajax('GET', `html/view-${view}.html`, `#view-${view}`), (key + 1) * 120)
             );
+
+            setTimeout(() => htmx.ajax('GET', `html/view-notifications.html`, `#notifications`), 10)
             
             // Load app level
             window.document.body.classList.add(this.manifest.mode);
@@ -112,6 +113,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         patchCurrentSegment: function (segment) {
+            
             this.sleep = false;
 
             if(segment)
@@ -119,6 +121,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         presetNotifications: function (reset = false) {
+
             if(reset) 
                 Alpine.store('notifications').clearNotifications();
 
@@ -132,9 +135,9 @@ document.addEventListener('alpine:init', () => {
         transition: function (view) {
             const style = this.transitions[view] || "push";
 
-            if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
-            if(style == "push") return view == this.current.view? 'current z-30 translate-x-0': view == this.past.view? 'z-20 -translate-x-full': 'z-10 translate-x-full';
-            if(style == "modal") return view == this.current.view? 'current z-30 translate-y-0' : 'z-20 translate-y-full';
+            //if(style == "fade") return view == this.current.view? 'z-50 opacity-100': 'z-50 opacity-0 pointer-events-none';
+            if(style == "push") return view == this.current.view? 'current z-20 translate-x-0': view == this.past.view? 'z-10 -translate-x-full': 'translate-x-full';
+            if(style == "modal") return view == this.current.view? 'current z-20 translate-y-0' : 'z-10 translate-y-full';
         },
 
         isVisible: function(view) {
@@ -320,8 +323,6 @@ function actionBack(type, package) {
         type: type,
         package: Alpine.raw(package)
     }
-
-    console.log(message)
 
     if(window.location.href.includes("scene")) window.parent.postMessage(message, "*");
     else console.log(message);
