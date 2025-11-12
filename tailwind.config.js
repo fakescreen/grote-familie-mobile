@@ -24,7 +24,7 @@ module.exports = {
       },
       boxShadow: {
         notification: '0 0 0 2px rgba(0,0,0, .2)',
-        notificationDark: '0 2px 3px -2px rgba(255,255,255, .2)',
+        notificationDark: '0 0 0 2px rgba(255,255,255, .2)',
         modal: '0 4px 64px rgba(0, 0, 0, 0.24)'
       },
       transitionDuration: {

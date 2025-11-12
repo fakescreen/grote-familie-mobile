@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>POP Simulator</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="images/brand/icon-rounded-96x96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/brand/icon-180x180.png">
+    <script src="js/htmx.1.9.10.min.js"></script>
+    <script defer src="js/alpinejs.3.x.x.min.js"></script>
+    <script src="js/mock.js"></script>
+    <script src="js/simulator.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/views/call.js"></script>
+    <script src="js/views/contact.js"></script>
+    <script src="js/views/external.js"></script>
+    <script src="js/views/homescreen.js"></script>
+    <script src="js/views/keypad.js"></script>
+    <script src="js/views/lockscreen.js"></script>
+    <script src="js/views/single.js"></script>
+    <script src="js/views/special.js"></script>
+    <script src="js/notifications.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-FaZoKGvC.css">
+</head>
+<body class="bg-cover bg-no-repeat bg-black font-sans"  x-data="$store.actions">
+    
+    <!-- Views -->
+    <div>
+        <template x-for="view in views" :key="view">
+            <div 
+                :id="`view-${view}`"
+                class="fixed inset-0 text-white bg-black transition-all ease-in-out duration-400" 
+                :class="Alpine.store('actions').transition(view)"
+            ></div>
+        </template>
+    </div>
+
+    <!-- Notifications -->
+    <section x-show="Alpine.store('notifications').list.length > 0" id="notifications"></section>
+
+    <!-- Sleep -->
+    <div class="absolute inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 touch-none`" @click="wakeUp"></div>
+
+<style>
+    
+    .cursor-blink::after {
+        content: "|";
+        opacity: 1;
+        animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+        to {
+            opacity: 0;
+        }
+    }
+</style>
+
+<script defer>
+
+    const manifest = { loaded: false };
+
+
+    /*document.addEventListener('alpine:init', () => {
+
+
+        
+        // Use mock data when required
+        if(!window.location.href.includes("manifest")) 
+        {
+            var message = mock;
+            window.postMessage(message, window.location.origin);
+        }
+    });*/
+
+</script>
+</body>
+</html>
