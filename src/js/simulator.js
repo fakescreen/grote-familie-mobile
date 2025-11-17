@@ -32,17 +32,33 @@ document.addEventListener('alpine:init', () => {
         packages: {},
         transitions: {'sleep': "fade"},
 
-        loadManifest: function () { 
-
+        loadManifest: async function () { 
             const urlParams = new URLSearchParams(window.location.search);
-            const manifestData = localStorage.getItem('manifestData') || null;
-            
             this.source = urlParams.get('source') || null;
-            this.manifest = this.source? JSON.parse(manifestData): mock;
+
+            if(this.source) {
+                
+                const manifestData = localStorage.getItem('manifestData') || null;
+            }
+            else {
+                try {
+                    const response = await fetch('/api/manifest', { 
+                        timeout: 800
+                    });
+                    if (response.ok) {
+                        this.manifest = await response.json();
+                        this.source = 'api';
+                    }
+                    else {
+                        this.manifest = mock;
+                    }
+                } catch (error) {
+                    console.log('⚠️ API unavailable, falling back...');
+                    this.manifest = mock;
+                }
+            }
             
             this.loaded = true;
-            
-
             Alpine.nextTick(() => this.populate());
         },
 
