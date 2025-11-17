@@ -34,28 +34,43 @@ document.addEventListener('alpine:init', () => {
 
         loadManifest: async function () { 
             const urlParams = new URLSearchParams(window.location.search);
-            this.source = urlParams.get('source') || null;
+            const sourceParam = urlParams.get('source');
+            const manifestParam = urlParams.get('manifest');
 
-            if(this.source) {
-                
-                const manifestData = localStorage.getItem('manifestData') || null;
-            }
-            else {
-                try {
-                    const response = await fetch('/api/manifest', { 
-                        timeout: 800
-                    });
-                    if (response.ok) {
-                        this.manifest = await response.json();
-                        this.source = 'api';
-                    }
-                    else {
-                        this.manifest = mock;
-                    }
-                } catch (error) {
-                    console.log('⚠️ API unavailable, falling back...');
+            // Priority 1: ?source parameter - get from localStorage
+            if(sourceParam) {
+                const manifestData = localStorage.getItem('manifestData');
+                if(manifestData) {
+                    this.manifest = JSON.parse(manifestData);
+                    this.source = sourceParam;
+                    console.log('📦 Manifest loaded from localStorage via ?source');
+                }
+                else {
+                    console.warn('⚠️ Source parameter provided but no manifestData in localStorage');
                     this.manifest = mock;
                 }
+            }
+            // Priority 2: ?manifest parameter - get via websocket
+            else if(manifestParam) {
+                try {
+                    const manifest = await fetchManifestViaWebSocket(manifestParam);
+                    if(manifest) {
+                        this.manifest = manifest;
+                        this.source = 'websocket';
+                        console.log('📦 Manifest loaded via WebSocket');
+                    }
+                    else {
+                        throw new Error('No manifest received');
+                    }
+                } catch (error) {
+                    console.warn('⚠️ WebSocket unavailable, falling back to mock:', error.message);
+                    this.manifest = mock;
+                }
+            }
+            // Priority 3: Fallback to mock
+            else {
+                console.log('📦 Using mock manifest');
+                this.manifest = mock;
             }
             
             this.loaded = true;
