@@ -42,6 +42,27 @@
     <!-- Notifications -->
     <section x-show="Alpine.store('notifications').list.length > 0" id="notifications"></section>
 
+    <!-- DEBUG CARD: Remove this entire section when debugging is complete -->
+    <div id="debug-card" class="fixed bottom-4 left-4 right-4 max-w-sm z-50 bg-gray-900 border-2 border-blue-500 rounded-lg p-4 text-white text-xs font-mono shadow-lg">
+        <div class="mb-2 font-bold text-blue-400">🔍 Debug Info</div>
+        <div class="space-y-1">0.12.16</div>
+        <div class="space-y-1">
+            <div><span class="text-gray-500">Manifest ID:</span> <span x-text="Alpine.store('actions').manifestId || 'N/A'" class="text-yellow-300"></span></div>
+            <div><span class="text-gray-500">Source:</span> <span x-text="Alpine.store('actions').source || 'pending...'" :class="Alpine.store('actions').source === 'websocket' ? 'text-green-400' : 'text-gray-400'"></span></div>
+            <div><span class="text-gray-500">Loaded:</span> <span x-text="Alpine.store('actions').loaded ? '✅ Yes' : '❌ No'" :class="Alpine.store('actions').loaded ? 'text-green-400' : 'text-red-400'"></span></div>
+            <div><span class="text-gray-500">Populated:</span> <span x-text="Alpine.store('actions').populated ? '✅ Yes' : '❌ No'" :class="Alpine.store('actions').populated ? 'text-green-400' : 'text-red-400'"></span></div>
+            <div class="mt-2 pt-2 border-t border-gray-700">
+                <div class="text-gray-400" x-text="`Actions: ${Alpine.store('actions').manifest?.actions?.length || 0}`"></div>
+            </div>
+            <div x-show="Alpine.store('actions').wsError" class="mt-2 pt-2 border-t border-red-700">
+                <div class="text-red-400 text-xs"><span class="font-bold">⚠️ WS Error:</span></div>
+                <div class="text-red-300 truncate" x-text="Alpine.store('actions').wsError"></div>
+            </div>
+        </div>
+        <button @click="document.getElementById('debug-card').remove()" class="mt-2 text-xs bg-red-600 hover:bg-red-700 px-2 py-1 rounded">Close Debug</button>
+    </div>
+    <!-- END DEBUG CARD -->
+
     <!-- Sleep -->
     <div class="absolute inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 touch-none`" @click="wakeUp"></div>
 

@@ -20,6 +20,8 @@ document.addEventListener('alpine:init', () => {
         manifest: {},
         views: [],
         sleep: false,
+        manifestId: null,
+        wsError: null,
         current: {
             view: '',
             package: {},
@@ -37,49 +39,50 @@ document.addEventListener('alpine:init', () => {
             const sourceParam = urlParams.get('source');
             const manifestParam = urlParams.get('manifest');
 
+            // Store the manifest ID from URL for debug purposes
+            this.manifestId = manifestParam || null;
+
             // Priority 1: ?source parameter - get from localStorage
             if(sourceParam) {
                 const manifestData = localStorage.getItem('manifestData');
                 if(manifestData) {
                     this.manifest = JSON.parse(manifestData);
                     this.source = sourceParam;
-                    console.log('📦 Manifest loaded from localStorage via ?source');
+                    this.loaded = true;
                 }
                 else {
-                    console.warn('⚠️ Source parameter provided but no manifestData in localStorage');
                     this.manifest = mock;
+                    this.loaded = false;
                 }
             }
-            // Priority 2: ?manifest parameter - get via websocket
-            else if(manifestParam) {
-                try {
-                    const manifest = await fetchManifestViaWebSocket(manifestParam);
-                    if(manifest) {
-                        this.manifest = manifest;
-                        this.source = 'websocket';
-                        console.log('📦 Manifest loaded via WebSocket');
+            // Priority 2: WebSocket
+            else if (manifestParam) {
+                console.log(`🔌 Loading manifest ${manifestParam} via WebSocket`);
+                
+                // Connect and wait for first message
+                connectToManifest((manifest) => {
+                    this.manifest = manifest;
+                    this.source = 'websocket';
+                    this.loaded = true;
+                    this.wsError = null;
+                    
+                    // Only populate once on first receive
+                    if (!this.populated) {
+                        Alpine.nextTick(() => this.populate());
                     }
-                    else {
-                        throw new Error('No manifest received');
-                    }
-                } catch (error) {
-                    console.warn('⚠️ WebSocket unavailable, falling back to mock:', error.message);
-                    this.manifest = mock;
-                }
+                });
             }
             // Priority 3: Fallback to mock
             else {
-                console.log('📦 Using mock manifest');
                 this.manifest = mock;
+                this.loaded = false;
             }
-            
-            this.loaded = true;
+
             Alpine.nextTick(() => this.populate());
         },
 
         populate: async function () {
-            
-            console.log(`🚥 autoStart ${this.manifest.autoStart? "ON": "OFF"} - manifest`, Alpine.raw(this.manifest));
+
 
             // Load i18n
             if(!Alpine.store('i18n').current(this.manifest?.i18n)){
@@ -121,6 +124,8 @@ document.addEventListener('alpine:init', () => {
                 this.setAction(viewAction, this.manifest.autoStart);
 
             this.presetNotifications(this.manifest.autoStart);
+
+            this.populated = true;
         },
 
         updateAction: function (index, patch) {
