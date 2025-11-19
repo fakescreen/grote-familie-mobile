@@ -15,83 +15,59 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.store('actions', {
         source: null,
-        loaded: false,
         populated: false,
         manifest: {},
-        views: [],
+        i18n: {},
         sleep: false,
-        manifestId: null,
-        wsError: null,
         current: {
-            view: '',
-            package: {},
-            action: 0,
+            actionId: null,
+            index: null,
         },
         past: {
-            view: '',
-            package: {},
+            actionId: null,
         },
-        packages: {},
-        transitions: {'sleep': "fade"},
+        views: [],
+        actions: [],
 
         loadManifest: async function () { 
             const urlParams = new URLSearchParams(window.location.search);
-            const sourceParam = urlParams.get('source');
             const manifestParam = urlParams.get('manifest');
 
-            // Store the manifest ID from URL for debug purposes
-            this.manifestId = manifestParam || null;
-
-            // Priority 1: ?source parameter - get from localStorage
-            if(sourceParam) {
-                const manifestData = localStorage.getItem('manifestData');
-                if(manifestData) {
-                    this.manifest = JSON.parse(manifestData);
-                    this.source = sourceParam;
-                    this.loaded = true;
-                }
-                else {
-                    this.manifest = mock;
-                    this.loaded = false;
-                }
-            }
-            // Priority 2: WebSocket
-            else if (manifestParam) {
-                console.log(`🔌 Loading manifest ${manifestParam} via WebSocket`);
+            if (manifestParam) {
                 
-                // Connect and wait for first message
                 connectToManifest((manifest) => {
-                    this.manifest = manifest;
-                    this.source = 'websocket';
-                    this.loaded = true;
-                    this.wsError = null;
                     
-                    // Only populate once on first receive
+                    // Populate from stream
                     if (!this.populated) {
+                        this.manifest = manifest;
+                        this.source = 'websocket';
+                    
                         Alpine.nextTick(() => this.populate());
+                    } 
+                    else if(this.manifest) {
+
+                        // Update Patch
+                        if(this.manifest && manifest.patch && JSON.stringify(manifest.patch) !== JSON.stringify(this.manifest.patch)) {
+                            processPatch(manifest.patch)
+                        }
                     }
                 });
             }
-            // Priority 3: Fallback to mock
             else {
                 this.manifest = mock;
-                this.loaded = false;
+                Alpine.nextTick(() => this.populate());
             }
 
-            Alpine.nextTick(() => this.populate());
+            
         },
 
         populate: async function () {
-
 
             // Load i18n
             if(!Alpine.store('i18n').current(this.manifest?.i18n)){
                 await Alpine.store('i18n').loadLanguage(this.manifest.i18n);
             }
-            
-            // Define views
-            this.views = [...new Set(this.manifest.actions.map(item => item.type).filter(type => type !== 'notification'))];
-            
+
             // Preload start view
             if(this.manifest.init != "action") {
                 
@@ -99,74 +75,67 @@ document.addEventListener('alpine:init', () => {
                     this.sleep = true;
                     this.manifest.init = "lockscreen";
                 }
-
-                this.views.unshift(this.manifest.init);
-
-                let { actions, ...start } = this.manifest;
-                this.manifest.actions.unshift(start);
             }
-            
-            // Load views
-            this.views.forEach((view, key) => 
-                addComponent(`html/view-${view}.html`, `view-${view}`, (key + 1) * 40)
-            );
 
+            this.actions = this.manifest.actions.filter(action => action.id != undefined);
+            this.views = this.manifest.actions.filter(action => action.type !== 'notification');
+
+            this.views.forEach((view, key) => {
+                addComponent(`html/view-${view.type}.html`, `view-${view.id}`, (key + 1) * 40)
+            });
+
+            // Load notifications layer
             addComponent(`html/view-notifications.html`, `notifications`);
+            this.presetNotifications(this.manifest.autoStart);
             
-            // Load app level
+            // Load dark/light mode
             window.document.body.classList.add(this.manifest.mode);
 
-            // first non-notification action
-            viewAction = this.manifest.actions.findIndex(action => action.type !== 'notification');
-            
             // display first view
-            if(viewAction > -1)
-                this.setAction(viewAction, this.manifest.autoStart);
-
-            this.presetNotifications(this.manifest.autoStart);
+            if(this.views.length)
+                this.setNextAction(0, this.manifest.autoStart);
 
             this.populated = true;
         },
 
         updateAction: function (index, patch) {
 
-            if(patch && this.manifest.actions[index]) {
-                Object.assign(this.manifest.actions[index], patch);
+            if(patch && this.actions[index]) {
+                Object.assign(this.actions[index], patch);
             }
         },
 
-
         setAction: function (index, play = false) {
             
-            let id = this.current.action = (index < this.manifest.actions.length)? index: index -1;
-            const type = this.manifest.actions[id].type;
+            index = this.current.index = (index < this.actions.length)? index: index -1;
+            const type = this.actions[index].type;
 
             if(type == "notification") {
-                Alpine.store('notifications').addNotification(this.manifest.actions[id]);
-            } else this.setView(id);
+                Alpine.store('notifications').addNotification(this.actions[index]);
+            } else this.setView(index);
             
-            if(play) this.setNextAction(++id, play);
-            pingBack(id);
+            if(play) this.setNextAction(++index, play);
+            pingBack(index);
 
             return type;
         },
 
         setNextAction: function (id, play = false) {
             
-            if(id < this.manifest.actions.length) {
-                const interval = this.manifest.actions[id].interval;
+            if(id < this.actions.length) {
+                const interval = this.actions[id].interval;
                 
                 if(play && interval)
                     setTimeout(() => { this.sleep = false; this.setAction(id, play); }, interval? interval * 1000: 1);    
             }
         },
 
-        setView: function (id) {
+        setView: function (index) {
             
-            this.past.view = this.current.view;
-            
-            this.current.view = this.manifest.actions[id].type || this.manifest.actions[id].init;
-            this.packages[this.current.view] = this.manifest.actions[id];
+            this.past.actionId = this.current.actionId;
+            this.current.actionId = this.actions[index].id;
+
+            this.actions[index].initiate = true;
         },
 
         patchCurrentSegment: function (segment) {
@@ -174,59 +143,57 @@ document.addEventListener('alpine:init', () => {
             this.sleep = false;
 
             if(segment)
-                this.packages[this.current.view].segment = segment;
+                this.actions[this.current.index].segment = segment;
         },
 
         presetNotifications: function (reset = false) {
 
             if(reset) Alpine.store('notifications').clearNotifications();
 
-            for (let n = 1; n < this.manifest.actions.length; n++) {
+            for (let n = 1; n < this.actions.length; n++) {
 
-                if(this.manifest.actions[n].type == "notification" && this.manifest.actions[n].interval == 0) this.setAction(n);
+                if(this.actions[n].type == "notification" && this.actions[n].interval == 0) this.setAction(n);
                 else break;
             }
         },
 
-        transition: function (view) {
-            const style = this.transitions[view] || "push";
-
-            if(style == "push") return view == this.current.view? 'current z-20 translate-x-0': view == this.past.view? 'z-10 -translate-x-full': 'translate-x-full';
-            if(style == "modal") return view == this.current.view? 'current z-20 translate-y-0' : 'z-10 translate-y-full';
-        },
-
-        isVisible: function(view) {
-            return (this.current.view == view || this.past.view == view);
+        transition: function (id) {
+            
+            return id == this.current.actionId? 'current z-20 translate-x-0': id == this.past.actionId? 'z-10 -translate-x-full': 'translate-x-full';
         },
 
         next: function () {
-            const nextIndex = this.current.action +1;
+            const nextIndex = this.current.index +1;
 
-            if(nextIndex < this.manifest.actions.length) {
+            if(nextIndex < this.actions.length) {
 
-                patchBack(this.manifest.actions[nextIndex]);
+                patchBack(this.actions[nextIndex]);
                 this.setAction(nextIndex, true);
             }
+        },
+
+        retract: function () {
+            this.current.index = null;
+            this.current.actionId = null;
         }
     });
     Alpine.store('actions').loadManifest();
 });
 
-
-
-
 /*
-    DOM Messaging
+    WS Messaging
 */
-window.addEventListener('message', async (event) => {
-    const patch = event.data?.patch; 
+function processPatch(patch) {   
     
     if(patch?.type == "sleep" && !patch.segment) {
         Alpine.store('actions').sleep = false;
     }
+    else if(patch?.reset === true) {
+        Alpine.store('actions').populate();
+    }
     else if(patch) {
         
-        const index = Alpine.store('actions').manifest.actions.findIndex(action => action.id === patch.id);
+        const index = Alpine.store('actions').actions.findIndex(action => action.id === patch.id);
 
         if(index >= 0) {
             const type = Alpine.store('actions').setAction(index, patch.play);
@@ -235,18 +202,11 @@ window.addEventListener('message', async (event) => {
 
             // 🚧 CHECK IF CORRECT: 
             if(type != "notification") {
-                Alpine.store('actions').patchCurrentSegment(patch?.segment);
+                Alpine.store('actions').patchCurrentSegment(patch.segment);
             }
         }
     }
-});
-
-/*/ Listen for action tick
-window.addEventListener('scenario:nextAction', function() {
-    
-    if(flowState.action < 0) flowState.action = 0;
-    triggerAction(++flowState.action);
-});*/
+};
 
 /*
     Simulator functions
@@ -307,59 +267,52 @@ function negotiateInterval(n) {
     else return false;
 }
 
-// Receive scenario update from Controller
-function controller(ping) {
-    if(!flowState.actions) return;
+function getAction(id_or_index) {
+
+    if(!id_or_index) return null;
+
+    if(typeof id_or_index === 'number') {
+        return Alpine.store('actions').actions[id_or_index] || null;
+    }
     
-    // Handle first interval 
-    if(ping.startPlay) negotiateInterval(0);
+    return Alpine.store('actions').actions.find(action => action.id === id_or_index) || null;
+}
 
-    // Play-Pause
-    else if(ping.index === undefined) {
-
-        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
-        if(ping.playing) {
-            triggered = negotiateInterval(++flowState.action);
-            if(!triggered) triggerAction(flowState.action);
+function updateAction(id_or_index, patch) {
+    if(typeof id_or_index === 'number') {
+        Alpine.store('actions').actions[id_or_index] = {...Alpine.store('actions').actions[id_or_index], ...patch};
+    }
+    else {
+        const index = Alpine.store('actions').actions.findIndex(action => action.id === id_or_index);
+        
+        if(index >= 0) {
+            Alpine.store('actions').actions[index] = {...Alpine.store('actions').actions[index], ...patch};
         }
+        else return null;
     }
 
-    // Jump to Action
-    else if(ping.playing) {
-        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
-        triggerAction(ping.index);
-    }
+    patchBack(patch);
+}
 
-    // Reset
-    else if(ping.index === 0) {
-        Alpine.store('app').updateCurrentPage(flowState.init.init, flowState.init);
-        Alpine.store('notifications').clearNotifications();
 
-        flowState.action = -1;
-    }
+// Send message back to Controller
+function pingBack(index) {
+    Alpine.store('actions').manifest.ping = index;
+    patchBack();
 }
 
 // Send message back to Controller
-function pingBack(actionId) {
-    if(window.location.href.includes("scene"))
+function patchBack(patch = null) {
 
-        window.parent.postMessage({
-            type: "pingback",
-            actionId: actionId
-        }, "*");
-}
+    Alpine.store('actions').manifest.patch = patch? {id: patch.id, type: patch.type, segment: patch.segment, play: true} : null;
 
-// Send message back to Controller
-function patchBack(patch) {
-    
-    const message = {
-        type: "patch",
-        patch: {id: patch.id, type: patch.type, segment: patch.segment, play: true}
+    if (Alpine.store('actions').source === 'websocket' && globalManifestWs && globalManifestWs.readyState === WebSocket.OPEN) {
+        globalManifestWs.send(JSON.stringify(Alpine.store('actions').manifest));
     }
-
-    if(Alpine.store('actions').source == "peer") { window.parent.postMessage(message, "*"); }
-    else console.warn("not peer", message);
+    else console.log("🌐 WS: would send manifest")
 }
+
+
 
 // Send message back to Controller
 function actionBack(type, package) {
@@ -385,8 +338,8 @@ evaluateNextAction = function(id, appTypes, patch = null) {
     // When an explicit non cleared is present, do not evaluate further
     if(Alpine.store("actions").manifest.cleared === false) { return; }
 
-    const origIndex = id? Alpine.store("actions").manifest.actions.findIndex(item => item.id === id): 0;
-    const actions = Alpine.store("actions").manifest.actions.slice(origIndex + 1);
+    const origIndex = id? Alpine.store("actions").actions.findIndex(item => item.id === id): 0;
+    const actions = Alpine.store("actions").actions.slice(origIndex + 1);
     const matchIndex = actions.findIndex(item => appTypes.includes(item.type));
     const actionIndex = matchIndex !== -1 ? origIndex + 1 + matchIndex : false;
 
@@ -417,3 +370,36 @@ wakeUp = function() {
 settings = function(key) {
     return Alpine.store('actions').manifest[key] || null;
 }
+
+/*/ Receive scenario update from Controller 
+function controller(ping) {
+    if(!flowState.actions) return;
+    
+    // Handle first interval 
+    if(ping.startPlay) negotiateInterval(0);
+
+    // Play-Pause
+    else if(ping.index === undefined) {
+
+        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
+        if(ping.playing) {
+            triggered = negotiateInterval(++flowState.action);
+            if(!triggered) triggerAction(flowState.action);
+        }
+    }
+
+    // Jump to Action
+    else if(ping.playing) {
+        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
+        triggerAction(ping.index);
+    }
+
+    // Reset
+    else if(ping.index === 0) {
+        Alpine.store('app').updateCurrentPage(flowState.init.init, flowState.init);
+        Alpine.store('notifications').clearNotifications();
+
+        flowState.action = -1;
+    }
+}*/
+

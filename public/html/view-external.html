@@ -1,7 +1,4 @@
-<div>
-<template x-if="$store.actions.isVisible('external')">
 <div 
-    x-data="{action: $store.actions.packages['external'], external: {}, i18n: $store.i18n}"
     x-effect="external = new External(action);"
 >
 
@@ -78,15 +75,13 @@
     </div>
 
     <!-- Statusbar -->
-    <div x-show="action.segment != `chromakey` || settings('lockEnabled')" class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.setAction(0, false) : null">
+    <div x-show="action.segment != `chromakey` || settings('lockEnabled')" class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
         <img src="images/icons/icon-signal.svg">
     </div>
 
-</div>
-</template>
 </div>
 
 <style>

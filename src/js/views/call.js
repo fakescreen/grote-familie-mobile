@@ -18,14 +18,20 @@ class Call {
         missed: 'missed'
     }
 
-    constructor(action, i18n) { 
+    constructor(action) { 
         this.action = action;
-
-        this.styling();
-        this.animations();
 
         if(this.action.proximity)
             actionBack( "call", this.action);
+    }
+
+    update() {
+        this.styling();
+        if(this.action.initiate) {
+            
+            this.animations();
+            this.action.initiate = false;
+        }
     }
 
     styling () {
@@ -39,7 +45,7 @@ class Call {
     }
 
     animations () {
-        
+
         // Delays
         if(this.action.delay && [`outgoing`, `incoming`].includes(this.action.segment)) {
             this.timeout = setTimeout(() => {
@@ -48,16 +54,17 @@ class Call {
         }
 
         if(this.action.timeout && [`outgoing`, `incoming`].includes(this.action.segment)) {
+            const delay = this.action.delay? Number(this.action.delay) : 0;
+
             this.timeout = setTimeout(() => {
                 this.updateSegment('ended', false)
-            }, Number(this.action.timeoutInterval) * 1000);
+            }, (Number(this.action.timeoutInterval) + delay) * 1000);
         }
     }
 
     updateSegment(segment, clearTimers = true) {
-
-        Alpine.store('actions').packages['call'].segment = segment;
-        patchBack(Alpine.store('actions').packages['call']);
+        updateAction(this.action.id, {segment: segment});
+        this.action.segment = segment;
 
         if(this.timeout && clearTimers) clearTimeout(this.timeout);
     }

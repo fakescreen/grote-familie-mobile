@@ -1,11 +1,8 @@
-<div>
-<template x-if="$store.actions.isVisible('call')">
 <div 
-    x-data="{ action: $store.actions.packages['call'], i18n: $store.i18n, call: {}, speaker: false }"
-    x-effect="
-        call = new Call($store.actions.packages['call']);
-        action = $store.actions.packages['call'];
-    "
+    x-init="
+    speaker = false; 
+    call = new Call(action);"
+    x-effect="call.update();"
 >
     <!-- Backdrop -->
     <div class="fixed inset-0 bg-cover bg-center bg-no-repeat filter blur-2xl bg-view-default"
@@ -58,22 +55,14 @@
     <div x-show="'missed' == action.segment" class="fixed bottom-0 right-1/3 w-1/3 h-64" @click="call.updateSegment('outgoing')"></div>
     <div x-show="'ended' == action.segment" class="fixed bottom-0 left-0 right-0 h-64" @click="evaluateNextAction(action.id, ['single', 'contact', 'keypad', 'call'])"></div>
 
-    <!-- Home Indicator
-    <div class="fixed bottom-3 w-full flex flex-col items-center gap-5">
-        <div x-show="[`missed`, `ended`, `ongoing`].includes(action.segment)" x-text="i18n.t('options')" class="text-white/40 text-lg font-medium"></div>
-        <div class="bg-white rounded-full w-28 h-[5px] se:hidden"></div>
-    </div> -->
-
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.setAction(0, false) : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
         <img src="images/icons/icon-signal.svg">
     </div>
 
-</div>
-</template>
 </div>
 
 <style>

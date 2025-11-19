@@ -1,7 +1,4 @@
-<div>
-<template x-if="$store.actions.isVisible('keypad')">
 <div 
-    x-data="{action: $store.actions.packages['keypad'], keypad: {}, i18n: $store.i18n}"
     x-effect="keypad = new Keypad(action);"
     class="fixed inset-0 bg-white dark:bg-gray-900"
 >
@@ -87,7 +84,7 @@
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0 dark:opacity-75" @click="settings('lockEnabled')? $store.actions.setAction(0, false) : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0 dark:opacity-75" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <img x-show="!settings('lockEnabled')" src="images/icons/icon-settings.svg">
         <span class="flex-1"></span>
@@ -96,17 +93,3 @@
     </div>
 
 </div>
-</template>
-</div>
-
-<style>
-    #countdown {
-        line-height: 70%;
-    }
-    #countdown small {
-        display: block;
-        font-weight: 400;
-        font-size: 70%;
-        margin-top: 1px;
-    }
-</style>

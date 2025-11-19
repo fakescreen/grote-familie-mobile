@@ -1,9 +1,6 @@
-<div>
-<template x-if="$store.actions.isVisible('contact')">
 <div 
-    x-data="{action: $store.actions.packages['contact'], next: $store.actions.next, i18n: $store.i18n}"
     class="fixed inset-0 bg-gray-200 dark:bg-gray-900 text-gray-900 dark:text-white"
-    @click="next"
+    @click="$store.actions.next"
 >
 
     <!-- Top nav -->
@@ -137,7 +134,7 @@
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.setAction(0, false) : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <img x-show="!settings('lockEnabled')" src="images/icons/icon-settings.svg">
         <span class="flex-1"></span>
@@ -146,21 +143,6 @@
     </div>
 
 </div>
-</template>
-</div>
-
-
-
-<script defer>
-
-   /* document.getElementById('contactView').addEventListener('click', () => {
-        const event = new CustomEvent('scenario:nextAction', { detail: {}});
-        window.dispatchEvent(event);
-
-        patchBack({nextAction: true});
-    }); */
-
-</script>
 
 <style>
     #countdown {

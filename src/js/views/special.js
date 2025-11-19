@@ -5,8 +5,14 @@ class Special {
     constructor(action) { 
         this.action = action;
         this.action.countdown = 3;
+    }
 
-        this.animations();
+    update() {
+        if(this.action.initiate) {
+            
+            this.animations();
+            this.action.initiate = false;
+        }
     }
 
     goToStart () {

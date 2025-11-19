@@ -1,10 +1,6 @@
-<div>
-<template x-if="$store.actions.isVisible('single')">
 <div
-    x-data="{ action: $store.actions.packages['single'], i18n: $store.i18n, single: {}, toggle: false}"
     x-effect="
-        single = new Single($store.actions.packages['single']);
-        action = $store.actions.packages['single'];
+        single = new Single(action);
         if (action.segment === 'camera' && action.source != 'controller') {
             single.initializeCamera();
         } else {
@@ -12,6 +8,7 @@
         }
     "
     x-init="
+        toggle = false;
          if (action.segment === 'camera' && action.source != 'controller')
             window.addEventListener('message', (event) => {
                 if (event.data === 'request-camera-permission') {
@@ -116,15 +113,13 @@
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.setAction(0, false) : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
         <img src="images/icons/icon-signal.svg">
     </div>
 
-</div>
-</template>
 </div>
 
 <style>
