@@ -8,14 +8,16 @@ class Single {
 
         if(action.segment == "camera") 
             sendOS({ camera: true });
-            //actionBack("single", action);
+    }
 
-        if (action.segment === 'camera' && action.source != 'controller') {
+    update() {
+
+        if(this.action.initiate) {
             this.initializeCamera();
-        } else {
-            this.stopCamera();
+            this.action.initiate = false;
         }
     }
+
 
     initializeCamera() {
         const player = document.getElementById('cameraVideo');

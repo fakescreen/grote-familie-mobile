@@ -1,23 +1,8 @@
-<!--
-x-effect="
-        
-        
-    "
 
-x-init="
-        toggle = false;
-        single = new Single(action);
-        /* if (action.segment === 'camera' && action.source != 'controller')
-            window.addEventListener('message', (event) => {
-                if (event.data === 'request-camera-permission') {
-                    single.initializeCamera();
-                }
-            });*/
-    "
--->
 <div
     x-data="{ toggle: false, single: null }"
     x-init="single = new Single(action);"
+    x-effect="single.update();"
 >
 
     <div x-show="action.segment != 'camera'">
