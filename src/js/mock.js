@@ -9,11 +9,36 @@ const mock = {
     "displayIcons": true,
     "init": "lockscreen",
     "title": "Sleep test",
-    "autoStart": true,
+    "autoStart": false,
     "lockscreenTime": false,
     "playing": true,
     "nickname": "Father",
     "actions": [
+    {
+        "type": "keypad",
+        "keypad": "911",
+        "id": "keypad-0",
+        "info": "Leading action",
+        "clickable": true
+    },
+    {
+        "id": "x7zDoo8Jx1h2P5FdSl7n",
+        "segment": "camera",
+        "footer": "",
+        "scrollable": false,
+        "theme": "",
+        "frontfacing": false,
+        "image": "",
+        "title": "",
+        "flash": true,
+        "info": "Selected image",
+        "type": "single",
+        "order": 0,
+        "mode": "photo",
+        "interval": 0,
+        "animated": false,
+        "background": "images/default/wallpaper-5.jpg"
+    },
     {
         "id": "tQx3CFWsA7Nd09A4im0D",
         "opponent": "Cowie",
@@ -30,15 +55,21 @@ const mock = {
         "endingDelay": "10",
         "type": "call",
         "timeout": true,
-        "interval": 1,
+        "interval": 0,
         "animated": false,
         "background": "images/default/wallpaper-4.jpg",
         "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2"
     },
 
+    
+    ]
+};
+
+/* 
+// Notification
     {
         "answerDelay": "2",
-        "appType": "messages",
+        "appType": "call",
         "response": false,
         "answer": false,
         "text": "Is it actor-proof? 🧐",
@@ -63,29 +94,8 @@ const mock = {
         "leading": "contact",
         "id": "LR1HdqVBGwVT9WJpvqFj"
     },
-        
-    {
-        "theme": "browser",
-        "background": false,
-        "id": "-secondary-",
-        "scrollable": true,
-        "title": "Secondary",
-        "order": 2,
-        "mode": "photo",
-        "interval": 1,
-        "animated": false,
-        "type": "single",
-        "flash": true,
-        "info": "Selected image",
-        "frontfacing": false,
-        "segment": "image",
-        "image": "",
-        "timer": true
-    }
-    ]
-};
 
-/* Video call example data
+//Video call example data
     {
         "animated": false,
         "timer": false,
@@ -100,9 +110,9 @@ const mock = {
         "target": "capture",
         "segment": "takeover",
         "url": "https://admin.set-ops.com/videocall"
-    },*/
+    },
 
-/* Emergency call
+// Emergency call
     {
         "timeout": true,
         "title": "",
@@ -125,9 +135,9 @@ const mock = {
         "frontfacing": false,
         "scrollable": false,
         "theme": ""
-    },*/
+    },
 
-/* Single Image
+// Single Image
     {
         "theme": "browser",
         "background": false,
@@ -145,9 +155,29 @@ const mock = {
         "segment": "image",
         "image": "",
         "timer": true
-    },*/
+    },
 
-/* Incoming call
+// Camera mode
+    {
+        "id": "x7zDoo8Jx1h2P5FdSl7n",
+        "segment": "camera",
+        "footer": "",
+        "scrollable": false,
+        "theme": "",
+        "frontfacing": false,
+        "image": "",
+        "title": "",
+        "flash": true,
+        "info": "Selected image",
+        "type": "single",
+        "order": 0,
+        "mode": "photo",
+        "interval": 0,
+        "animated": false,
+        "background": "images/default/wallpaper-5.jpg"
+    }
+
+// Incoming call
     {
         "id": "tQx3CFWsA7Nd09A4im0D",
         "opponent": "Cowie",
@@ -168,9 +198,18 @@ const mock = {
         "animated": false,
         "background": "images/default/wallpaper-4.jpg",
         "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2"
-    },*/
+    },
 
-/* Contact detail
+// Keypad
+    {
+        "type": "keypad",
+        "keypad": "911",
+        "id": "keypad-0",
+        "info": "Leading action",
+        "clickable": true
+    }
+
+// Contact detail
     {
         "type": "contact",
         "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2",
@@ -182,4 +221,6 @@ const mock = {
         "id": "contact-0",
         "info": "Leading action",
         "clickable": true
-    },*/
+    },
+    
+*/

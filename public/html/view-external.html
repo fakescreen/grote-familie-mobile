@@ -1,5 +1,6 @@
 <div 
-    x-effect="external = new External(action);"
+    x-data="{external: null}"
+    x-init="external = new External(action);"
 >
 
     <div x-show="action.segment == `chromakey`" class="fixed inset-0" :class="`${action.key}`" >

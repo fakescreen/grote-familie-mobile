@@ -22,7 +22,8 @@ class Call {
         this.action = action;
 
         if(this.action.proximity)
-            actionBack( "call", this.action);
+            sendOS({ proximity: true });
+            //actionBack( "call", { proximity: true });
     }
 
     update() {

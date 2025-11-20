@@ -27,6 +27,7 @@ document.addEventListener('alpine:init', () => {
             actionId: null,
         },
         views: [],
+        action: null,
         actions: [],
 
         loadManifest: async function () { 
@@ -98,12 +99,12 @@ document.addEventListener('alpine:init', () => {
             this.populated = true;
         },
 
-        updateAction: function (index, patch) {
+        /*updateAction: function (index, patch) {
 
             if(patch && this.actions[index]) {
                 Object.assign(this.actions[index], patch);
             }
-        },
+        },*/
 
         setAction: function (index, play = false) {
             
@@ -115,7 +116,8 @@ document.addEventListener('alpine:init', () => {
             } else this.setView(index);
             
             if(play) this.setNextAction(++index, play);
-            pingBack(index);
+            
+            patchBack(Alpine.store('actions').action);
 
             return type;
         },
@@ -130,21 +132,18 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        setView: function (index) {
+        setView: function (index = null) {
             
-            this.past.actionId = this.current.actionId;
-            this.current.actionId = this.actions[index].id;
+            if(this.action) this.action.initiate = false;
 
-            this.actions[index].initiate = true;
+            this.past.actionId = (index === null)? null: this.current.actionId;
+            this.current.actionId = (index === null)? null: this.actions[index].id;
+            this.action = (index === null)? null: this.actions[index];
+
+            if(this.action) this.action.initiate = true;
         },
 
-        patchCurrentSegment: function (segment) {
-            
-            this.sleep = false;
 
-            if(segment)
-                this.actions[this.current.index].segment = segment;
-        },
 
         presetNotifications: function (reset = false) {
 
@@ -167,14 +166,15 @@ document.addEventListener('alpine:init', () => {
 
             if(nextIndex < this.actions.length) {
 
-                patchBack(this.actions[nextIndex]);
                 this.setAction(nextIndex, true);
+
+                this.action.play = true;
+                patchBack(this.action);
             }
         },
 
         retract: function () {
-            this.current.index = null;
-            this.current.actionId = null;
+            this.setView(null)
         }
     });
     Alpine.store('actions').loadManifest();
@@ -189,7 +189,8 @@ function processPatch(patch) {
         Alpine.store('actions').sleep = false;
     }
     else if(patch?.reset === true) {
-        Alpine.store('actions').populate();
+        
+        window.location.reload();
     }
     else if(patch) {
         
@@ -202,7 +203,7 @@ function processPatch(patch) {
 
             // 🚧 CHECK IF CORRECT: 
             if(type != "notification") {
-                Alpine.store('actions').patchCurrentSegment(patch.segment);
+                Alpine.store('actions').action.segment = patch.segment;
             }
         }
     }
@@ -215,8 +216,6 @@ function triggerAction(n) {
 
     action = flowState.actions[n];
     if(!action) return;
-
-    pingBack(n);
     
     flowState.action = n;
     nextAction = flowState.actions[++n];
@@ -227,18 +226,18 @@ function triggerAction(n) {
     else {
         Alpine.store('app').updateCurrentPage(action.type, action);
         
-        // External target
+        /*/ External target
         if(action.segment=="prototype" && action.target) {
             
             console.log(`Attempt to open ${action.target}://#`);
             actionBack(action);
+            
         }
 
         // Proximity
         if(action.type=="call" && action.proximity) {
-            
             actionBack(action);
-        }
+        }*/
     }
 
     if(nextAction && nextAction.interval) {
@@ -251,6 +250,8 @@ function triggerAction(n) {
         
         triggerAction(n);
     }
+
+    patchBack(Alpine.store('actions').action);
 }
 
 function negotiateInterval(n) {
@@ -278,53 +279,52 @@ function getAction(id_or_index) {
     return Alpine.store('actions').actions.find(action => action.id === id_or_index) || null;
 }
 
-function updateAction(id_or_index, patch) {
-    if(typeof id_or_index === 'number') {
-        Alpine.store('actions').actions[id_or_index] = {...Alpine.store('actions').actions[id_or_index], ...patch};
+function updateAction(id, patch) {
+  
+    const index = Alpine.store('actions').actions.findIndex(action => action.id === id);
+    
+    if(index >= 0) {
+        Alpine.store('actions').actions[index] = {...Alpine.store('actions').actions[index], ...patch};
     }
-    else {
-        const index = Alpine.store('actions').actions.findIndex(action => action.id === id_or_index);
-        
-        if(index >= 0) {
-            Alpine.store('actions').actions[index] = {...Alpine.store('actions').actions[index], ...patch};
-        }
-        else return null;
-    }
+    else return null;
+    
 
-    patchBack(patch);
+    patchBack({id:id, ...patch});
 }
 
-
-// Send message back to Controller
-function pingBack(index) {
-    Alpine.store('actions').manifest.ping = index;
-    patchBack();
-}
 
 // Send message back to Controller
 function patchBack(patch = null) {
 
-    Alpine.store('actions').manifest.patch = patch? {id: patch.id, type: patch.type, segment: patch.segment, play: true} : null;
+    Alpine.store('actions').manifest.patch = patch;
 
-    if (Alpine.store('actions').source === 'websocket' && globalManifestWs && globalManifestWs.readyState === WebSocket.OPEN) {
-        globalManifestWs.send(JSON.stringify(Alpine.store('actions').manifest));
+    if (globalManifestWs && globalManifestWs.readyState === WebSocket.OPEN) {
+        globalManifestWs.send(JSON.stringify({patch: Alpine.store('actions').manifest.patch}));
     }
-    else console.log("🌐 WS: would send manifest")
+    else console.log("🌐 WS: would send patch", patch)
 }
 
 
 
 // Send message back to Controller
-function actionBack(type, package) {
+function sendBack(type, action) {
 
     const message = {
         action: true,
         type: type,
-        package: Alpine.raw(package)
+        action: Alpine.raw(action)
     }
 
     if(window.location.href.includes("scene") || Alpine.store('actions').source) window.parent.postMessage(message, "*");
     else console.log(message);
+}
+
+function sendOS(action) {
+
+    if (globalManifestWs && globalManifestWs.readyState === WebSocket.OPEN) {
+        globalManifestWs.send(JSON.stringify({os: action}));
+    }
+    else console.log("🌐 WS: would send OS", action);
 }
 
 randint = function (min, max){
@@ -337,17 +337,16 @@ evaluateNextAction = function(id, appTypes, patch = null) {
     
     // When an explicit non cleared is present, do not evaluate further
     if(Alpine.store("actions").manifest.cleared === false) { return; }
-
-    const origIndex = id? Alpine.store("actions").actions.findIndex(item => item.id === id): 0;
-    const actions = Alpine.store("actions").actions.slice(origIndex + 1);
+    
+    const origIndex = id? Alpine.store("actions").actions.findIndex(item => item.id === id)+1: 0;
+    const actions = Alpine.store("actions").actions.slice(origIndex);
+    
     const matchIndex = actions.findIndex(item => appTypes.includes(item.type));
-    const actionIndex = matchIndex !== -1 ? origIndex + 1 + matchIndex : false;
-
-    if(actionIndex) {
+    const actionIndex = matchIndex !== -1 ? origIndex + matchIndex : null;
+    
+    if(matchIndex > -1){
         if(patch) Alpine.store('actions').updateAction(actionIndex, patch);
-
         Alpine.store('actions').setAction(actionIndex, true);
-        return true;
     }
 }
 

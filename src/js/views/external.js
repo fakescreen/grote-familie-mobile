@@ -5,7 +5,8 @@ class External {
 
         if(action.segment=="prototype" && action.target) {
             
-            actionBack("external", action);
+            //actionBack("external", action);
+            sendOS({external: true, target: action.target});
             console.log(`Attempt to open ${action.target}://#`);
         }
     }

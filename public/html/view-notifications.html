@@ -1,13 +1,12 @@
 <div id="notifications-container"
-    x-data="{notif: Alpine.store('notifications'), view: getAction(Alpine.store('actions').current.actionId), i18n: $store.i18n}"
-    x-effect="view = getAction(Alpine.store('actions').current.actionId)"
+    x-data="{notif: Alpine.store('notifications'), i18n: $store.i18n}"
     :style="notif.responding? 'transition: backdrop-filter 0.4s ease-out':''"
     class="notifications absolute flex flex-col items-center pt-11 se:pt-6 pb-2 px-2 gap-1.5 z-40 left-0 right-0 transition-all duration-300 ease-in-out"
     :class="{
-        'top-[50%] h-20': !notif.responding && !view,
+        'top-[50%] h-20': !notif.responding && !Alpine.store('actions').action,
         'top-[0%] responding backdrop-blur-2xl h-full bg-white/15 dark:bg-black/15': notif.responding,
-        'justify-center': !view,
-        'no-lock h-20 touch-none': view?.type !== 'lockscreen'}"
+        'justify-center': !Alpine.store('actions').action,
+        'no-lock h-20 touch-none': Alpine.store('actions').action?.type}"
     @touchstart="if(notif.responding) notif.endResponding()"
 >
     <!-- Considerations -->

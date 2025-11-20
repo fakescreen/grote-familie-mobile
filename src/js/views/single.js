@@ -6,7 +6,15 @@ class Single {
     constructor(action) { 
         this.action = action;
 
-        if(action.segment == "camera") actionBack("single", action);
+        if(action.segment == "camera") 
+            sendOS({ camera: true });
+            //actionBack("single", action);
+
+        if (action.segment === 'camera' && action.source != 'controller') {
+            this.initializeCamera();
+        } else {
+            this.stopCamera();
+        }
     }
 
     initializeCamera() {
@@ -46,5 +54,9 @@ class Single {
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0);
         return canvas.toDataURL('image/jpeg');
+    }
+
+    toggleCameraFacing() {
+        this.action.frontfacing = !this.action.frontfacing; this.initializeCamera();
     }
 }

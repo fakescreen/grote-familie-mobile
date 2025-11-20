@@ -1,7 +1,6 @@
 <div 
-    x-init="
-    speaker = false; 
-    call = new Call(action);"
+    x-data="{ speaker: false, call: null }"
+    x-init="call = new Call(action);"
     x-effect="call.update();"
 >
     <!-- Backdrop -->
