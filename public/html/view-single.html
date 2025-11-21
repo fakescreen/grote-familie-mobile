@@ -93,13 +93,8 @@
         </div>
     </div>
 
-    <!-- Home Indicator 
-    <div class="fixed bottom-3 w-full flex flex-col items-center gap-5">
-        <div class="bg-white rounded-full w-28 h-[5px] se:hidden" :class="action.footer? 'bg-black/80':'bg-white'"></div>
-    </div>-->
-
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.retract() : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">

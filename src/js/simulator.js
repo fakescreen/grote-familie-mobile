@@ -185,6 +185,8 @@ document.addEventListener('alpine:init', () => {
 */
 function processPatch(patch) {   
     
+    if(Alpine.store('actions').action?.id === patch.id) { return; }
+
     if(patch?.type == "sleep" && !patch.segment) {
         Alpine.store('actions').sleep = false;
     }
