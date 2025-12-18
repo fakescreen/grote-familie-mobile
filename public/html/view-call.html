@@ -40,9 +40,9 @@
 
     <!-- Call Navigation -->
     <div class="fixed w-full flex flex-col items-center bottom-20 x:bottom-16 se:bottom-10 left-0 select-none">
-        <img x-show="!speaker && 'ended' != action.segment" :src="`images/callnav-${action.segment}${action.videocall && action.segment == 'incoming' ? '-video' : ''}.svg`" class="shrink-0">
-        <img x-show="!speaker && 'ended' == action.segment" :src="`images/callnav-ended-next.svg`" class="shrink-0">
-        <img x-show="speaker" :src="`images/callnav-ongoing-speaker.svg`" class="shrink-0">
+        <img x-show="'incoming' === action.segment" :src="`images/callnav-incoming${action.videocall?'-video':''}.svg`" class="shrink-0">
+        <img x-show="'ongoing' === action.segment" :src="`images/callnav-ongoing${speaker?'-speaker':''}.svg`" class="shrink-0">
+        <img x-show="!['incoming', 'ongoing'].includes(action.segment)" :src="`images/callnav-${action.segment || 'incoming'}.svg`" class="shrink-0">
     </div>
 
     <!-- Click Areas -->
@@ -50,7 +50,7 @@
     <div x-show="'incoming' == action.segment" class="fixed bottom-0 right-0 w-1/2 h-72 se:h-64" @click="call.updateSegment('ended')"></div>
     <div x-show="'outgoing' == action.segment" class="fixed bottom-0 right-1/3 w-1/3 h-64" @click="call.updateSegment('ended')"></div>
     <div x-show="'ongoing' == action.segment" class="fixed bottom-0 right-1/3 w-1/3 h-64" @click="call.updateSegment('ended')"></div>
-    <div x-show="'ongoing' == action.segment" class="fixed bottom-48 left-0 w-1/3 h-40" @click="speaker = !speaker"></div>
+    <div x-show="'ongoing' == action.segment" class="fixed bottom-48 right-0 w-1/3 h-40" @click="speaker = !speaker"></div>
     <div x-show="'missed' == action.segment" class="fixed bottom-0 right-1/3 w-1/3 h-64" @click="call.updateSegment('outgoing')"></div>
     <div x-show="'ended' == action.segment" class="fixed bottom-0 left-0 right-0 h-64" @click="evaluateNextAction(action.id, ['single', 'contact', 'keypad', 'call'])"></div>
 
