@@ -1,68 +1,61 @@
 // Example data
 const mock = {
-    "id": "7SZkRIwPBcbSeuyPmCM4",
-    "mode": "light",
-    "lockscreen": "images/default/wallpaper-1.jpg",
-    "background": "images/default/wallpaper-1.jpg",
-    "lockEnabled": true,
-    "i18n": "en",
-    "displayIcons": true,
-    "init": "lockscreen",
-    "title": "Sleep test",
-    "autoStart": false,
-    "lockscreenTime": false,
-    "playing": true,
-    "nickname": "Father",
-    "actions": [
-    {
-        "type": "keypad",
-        "keypad": "911",
-        "id": "keypad-0",
-        "info": "Leading action",
-        "clickable": true
-    },
-    {
-        "id": "x7zDoo8Jx1h2P5FdSl7n",
-        "segment": "camera",
-        "footer": "",
-        "scrollable": false,
-        "theme": "",
-        "frontfacing": false,
-        "image": "",
-        "title": "",
-        "flash": true,
-        "info": "Selected image",
-        "type": "single",
-        "order": 0,
-        "mode": "photo",
-        "interval": 0,
-        "animated": false,
-        "background": "images/default/wallpaper-5.jpg"
-    },
-    {
-        "id": "tQx3CFWsA7Nd09A4im0D",
-        "opponent": "Cowie",
-        "timer": true,
-        "timeoutInterval": "5",
-        "answer": false,
-        "timerInterval": "1",
-        "order": 0,
-        "proximity": true,
-        "info": "From Cowie",
-        "ending": false,
-        "segment": "incoming",
-        "answerDelay": "2",
-        "endingDelay": "10",
-        "type": "call",
-        "timeout": true,
-        "interval": 0,
-        "animated": false,
-        "background": "images/default/wallpaper-4.jpg",
-        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2"
-    },
-
-    
-    ]
+    "autoStart":false,
+    "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
+    "nickname":"Cow",
+    "i18n":"nl",
+    "playing":true,
+    "background":"images/default/wallpaper-2.jpg",
+    "opponent":"Unknown",
+    "actions":[
+        {
+            "type": "contact",
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2",
+            "nickname": "Cowie",
+            "firstname": "",
+            "name": "",
+            "phone": "",
+            "email": "",
+            "id": "contact-0",
+            "info": "Leading action",
+            "clickable": true
+        },
+        {
+            "id": "cbVy68HlLlKRi9xTsCje",
+            "answer": false,
+            "timeout": 2,
+            "answerDelay": "2",
+            "timerInterval": "3",
+            "ending": false,
+            "proximity": true,
+            "segment": "outgoing",
+            "opponent": "Father",
+            "type": "call",
+            "endingDelay": "10",
+            "videocall": false,
+            "info": "",
+            "leadingKeypad": "custom",
+            "timer": false,
+            "leading": "contact",
+            "timeoutInterval": "2",
+            "order": 0,
+            "interval": 0,
+            "animated": false,
+            "background": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fproductions%2F1%2F1768397627519?alt=media",
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca"
+        }
+    ],
+    "mode":"light",
+    "timestamp":"2025-12-19T10:53:42Z",
+    "displayIcons":true,
+    "lockscreen":
+    "images/default/wallpaper-2.jpg",
+    "forceClick":false,
+    "cleared":true,
+    "sceneRef":"accounts/jonnydepony/productions/3krIIsh6fZ8Bjc2iWxRR/scenes/vGgX9YRHDQ6ky5qr0qUX",
+    "init":"lockscreen",
+    "title":"SC1",
+    "lockscreenTime":false
 };
 
 /* 
@@ -199,6 +192,32 @@ const mock = {
         "background": "images/default/wallpaper-4.jpg",
         "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2F1VN5vg9sAncmIxHhIrUYcMzjpy12-1751299527119?alt=media&token=e5cfbd39-01ee-4129-896b-f01a532ab9e2"
     },
+
+// Outgoing call
+    {
+        "id": "cbVy68HlLlKRi9xTsCje",
+        "answer": false,
+        "timeout": 2,
+        "answerDelay": "2",
+        "timerInterval": "3",
+        "ending": false,
+        "proximity": true,
+        "segment": "outgoing",
+        "opponent": "Father",
+        "type": "call",
+        "endingDelay": "10",
+        "videocall": false,
+        "info": "",
+        "leadingKeypad": "",
+        "timer": false,
+        "leading": "contact",
+        "timeoutInterval": "2",
+        "order": 0,
+        "interval": 0,
+        "animated": false,
+        "background": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fproductions%2F1%2F1768397627519?alt=media",
+        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca"
+    }
 
 // Keypad
     {

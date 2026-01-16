@@ -149,7 +149,7 @@ document.addEventListener('alpine:init', () => {
 
             if(reset) Alpine.store('notifications').clearNotifications();
 
-            for (let n = 1; n < this.actions.length; n++) {
+            for (let n = 0; n < this.actions.length; n++) {
 
                 if(this.actions[n].type == "notification" && this.actions[n].interval == 0) this.setAction(n);
                 else break;
@@ -204,7 +204,7 @@ function processPatch(patch) {
             Alpine.store('actions').sleep = false;
 
             // 🚧 CHECK IF CORRECT: 
-            if(type != "notification") {
+            if(type != "notification" && patch.segment) {
                 Alpine.store('actions').action.segment = patch.segment;
             }
         }

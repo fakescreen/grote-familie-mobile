@@ -1,6 +1,6 @@
 {
   "name": "prop-os-simulator",
-  "version": "0.13.4",
+  "version": "0.13.7",
   "description": "",
   "main": "index.js",
   "dependencies": {
