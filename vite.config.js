@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'fs'
+import { copyFileSync, mkdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
 import { glob } from 'glob'
 
@@ -38,12 +38,8 @@ export default defineConfig({
           copyFileSync(srcPath, destPath)
         })
 
-        // Copy and update manifest with version from package.json
-        const packageJson = JSON.parse(readFileSync('package.json', 'utf-8'))
-        const manifest = JSON.parse(readFileSync('src/manifest.json', 'utf-8'))
-        manifest.version = packageJson.version
-        
-        writeFileSync('dist/manifest.json', JSON.stringify(manifest, null, 2))
+        // Copy manifest as-is
+        copyFileSync('src/manifest.json', 'dist/manifest.json')
       }
     }
   ]
