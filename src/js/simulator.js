@@ -99,12 +99,12 @@ document.addEventListener('alpine:init', () => {
             this.populated = true;
         },
 
-        /*updateAction: function (index, patch) {
+        updateAction: function (index, patch) {
 
             if(patch && this.actions[index]) {
                 Object.assign(this.actions[index], patch);
             }
-        },*/
+        },
 
         setAction: function (index, play = false) {
             

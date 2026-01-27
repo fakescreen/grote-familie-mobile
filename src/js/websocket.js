@@ -16,6 +16,13 @@ function connectToManifest(onManifest) {
     };
     
     globalManifestWs.onmessage = (event) => {
+
+        // Ignore empty or non-JSON-looking messages
+        if (!event.data || !event.data.startsWith('{')) {
+            console.log('⚠️ Ignoring non-manifest message');
+            return;
+        }
+        
         try {
             const manifest = JSON.parse(event.data);
             console.log('📦 Received manifest:', manifest.title);
