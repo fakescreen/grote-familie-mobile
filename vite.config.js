@@ -40,6 +40,9 @@ export default defineConfig({
 
         // Copy manifest as-is
         copyFileSync('src/manifest.json', 'dist/manifest.json')
+
+        // Copy service worker
+        copyFileSync('src/service-worker.js', 'dist/service-worker.js')
       }
     }
   ]

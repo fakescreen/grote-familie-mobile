@@ -114,3 +114,19 @@
     animation: svg-ping 2s ease-out infinite;
     transform-origin: center;
 }
+/* Preloader animations */
+@keyframes preloader-color {
+    0% {
+        background-color: #ff6b35; /* orange */
+    }
+    50% {
+        background-color: #ff006e; /* magenta */
+    }
+    100% {
+        background-color: #ffd60a; /* yellow */
+    }
+}
+
+.preloader-dot {
+    animation: preloader-color 0.8s ease-in-out forwards;
+}

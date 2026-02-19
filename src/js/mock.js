@@ -8,11 +8,36 @@ const mock = {
     "background":"images/default/wallpaper-2.jpg",
     "opponent":"Unknown",
     "actions":[
+
         {
-        "id": "keypad",
-        "type": "keypad",
-        "keypad": null,
+            "answerDelay": "2",
+            "appType": "call",
+            "response": true,
+            "answer": "Let's give it a try",
+            "text": "Is it actor-proof? 🧐",
+            "timerInterval": "2",
+            "background": "images/default/wallpaper-2.jpg",
+            "info": "Is it actor-proof? 🧐",
+            "order": 1,
+            "timeout": true,
+            "animated": false,
+            "timer": false,
+            "interval": 0,
+            "audioDuration": 4,
+            "type": "notification",
+            "leadingKeypad": "",
+            "timeoutInterval": "2",
+            "opponent": "Jazz",
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
+            "segment": "text",
+            "proximity": false,
+            "answerInterval": "10",
+            "responseText": "Let's make a very long text here so we can test...",
+            "leading": "contact",
+            "id": "LR1HdqVBGwVT9WJpvqFj"
         },
+        
+        
         {
         "id": "call-outgoing",
         "type": "call",

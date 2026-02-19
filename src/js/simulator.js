@@ -32,7 +32,7 @@ document.addEventListener('alpine:init', () => {
 
         loadManifest: async function () { 
             const urlParams = new URLSearchParams(window.location.search);
-            const manifestParam = urlParams.get('manifest');
+            let manifestParam = urlParams.get('manifest');
 
             if (manifestParam) {
                 
@@ -139,6 +139,9 @@ document.addEventListener('alpine:init', () => {
             this.past.actionId = (index === null)? null: this.current.actionId;
             this.current.actionId = (index === null)? null: this.actions[index].id;
             this.action = (index === null)? null: this.actions[index];
+
+            // Update notifications lockscreen state
+            Alpine.store('notifications').lockscreen = (index === null);
 
             if(this.action) this.action.initiate = true;
         },
@@ -349,7 +352,9 @@ evaluateNextAction = function(id, appTypes, patch = null) {
     if(matchIndex > -1){
         if(patch) Alpine.store('actions').updateAction(actionIndex, patch);
         Alpine.store('actions').setAction(actionIndex, true);
+        return Alpine.store("actions").actions[actionIndex];
     }
+    return null;
 }
 
 addComponent = function(location, targetId, delay = 10) {

@@ -18,7 +18,10 @@ Building and watching for dev:
 yarn dev
 ```
 
-For convenience, it already minifies for build, no additional `build` required.
+### Dist package
+```
+yarn build
+```
 
 ## Production
 App is built with Le Million and SUGA in mind.
@@ -35,6 +38,3 @@ You are free to **Share** and **Adapt** when you follow **Attribution**, **Share
 To conform to **Attribution**, mention the use of this app in a public post, a message in the repo comments section... or the end credits 🫣
 
 Read more: [creativecommons.org/licenses/by-sa/4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
-
-

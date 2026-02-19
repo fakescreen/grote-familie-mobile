@@ -1,12 +1,10 @@
 <div id="notifications-container"
     x-data="{notif: Alpine.store('notifications'), i18n: $store.i18n}"
     :style="notif.responding? 'transition: backdrop-filter 0.4s ease-out':''"
-    class="notifications absolute flex flex-col items-center pt-11 se:pt-6 pb-2 px-2 gap-1.5 z-40 left-0 right-0 transition-all duration-300 ease-in-out"
+    class="notifications absolute flex flex-col items-center pt-11 se:pt-6 pb-2 px-2 gap-1.5 z-40 left-0 right-0 top-[50%] justify-center h-20 transition-all duration-300 ease-in-out"
     :class="{
-        'top-[50%] h-20': !notif.responding && !Alpine.store('actions').action,
-        'top-[0%] responding backdrop-blur-2xl h-full bg-white/15 dark:bg-black/15': notif.responding,
-        'justify-center': !Alpine.store('actions').action,
-        'no-lock h-20 touch-none': Alpine.store('actions').action?.type}"
+        '!top-[0%] responding backdrop-blur-2xl h-full bg-white/15 dark:bg-black/15 !justify-center': notif.responding,
+        '!top-[0%] no-lock !justify-start touch-none': !notif.lockscreen}"
     @touchstart="if(notif.responding) notif.endResponding()"
 >
     <!-- Considerations -->
@@ -14,6 +12,7 @@
 
     <template x-for="(n, index) in notif.list" :key="index" >
         <div
+            :id="n.id"
             :class="{'faded': n.faded, 'first': n.first}"
             class="notification w-full text-gray-900 dark:text-white bg-white/90 dark:bg-black/65 backdrop-blur-lg rounded-lg shadow-notification dark:shadow-notificationDark"
             @click.stop="if(!n.response) evaluateNextAction(n.id, [n.appType, 'single', 'external'])"
@@ -41,7 +40,7 @@
             <!-- Response field -->
             <div class="response-field flex items-center px-3 rounded-b-lg border-t border-black/15 transition-all" :class="n.segment=='text'? 'bg-white dark:bg-black': 'bg-black/5 dark:bg-white/15'" :class="n.touchable? '': 'touch-none'">
             
-                <div class="flex-grow flex gap-2 items-center p-1.5 rounded-full transition-all" :class="n.sent? 'bg-green-500 px-3': n.state == 'rec'? 'bg-cyan-500': 'bg-green-500/0'" > 
+                <div class="flex-grow flex gap-2 items-center p-1.5 rounded-3xl transition-all" :class="n.sent? 'bg-green-500 px-3 my-1': n.state == 'rec'? 'bg-cyan-500': 'bg-green-500/0'" > 
                     <svg x-show="n.state == 'rec'" class="w-7 h-7 stroke-white stroke-1.5 ml-1.5 touch-none" :class="n.sent? `opacity-0`:`opacity-50`">
                         <use href="images/icons.svg#trash-x-outline"></use>
                     </svg>
@@ -59,16 +58,17 @@
                         </div>
                         <div x-text="n.currentTime" class="text-xl touch-none">0:00</div>
                     </div>
-                    <div x-show="n.state != 'audio'" x-text="n.currentInput" class="text-xl flex-grow touch-none" :class="{'text-white': n.sent || n.state=='rec', 'text-gray-900 dark:text-gray-100': n.state=='text' && !n.sent, 'text-center': n.state=='rec'}"></div>
+                    <div x-show="n.state != 'audio'" x-text="n.currentInput" class="text-xl flex-grow touch-none break-words" :class="{'text-white': n.sent || n.state=='rec', 'text-gray-900 dark:text-gray-100': n.state=='text' && !n.sent, 'text-center': n.state=='rec'}"></div>
                     <div x-show="n.state == 'audio'" class="border-l border-black/15 h-8"></div>
                     <div x-show="(n.state == 'rec' && !n.sendable) || n.state == 'audio' || (n.state=='text' && !n.sent)" 
+                        class="shrink-0"
                         :class="n.state == 'audio'? 'bg-white dark:bg-black rounded-full p-1': n.state == 'text'? 'pr-1.5 border-r border-black/10': 'pr-1.5'" @touchstart.stop="if((n.state=='rec' || n.progress < 1) && !n.sent) n.record()">
                         <svg class="w-7 h-7 stroke-cyan-500 stroke-1.5 m-0.5" :class="n.state=='audio'? 'stroke-red-600': n.state=='text'? 'stroke-cyan-500': 'stroke-white'">
                             <use href="images/icons.svg#microphone-outline"></use>
                         </svg>
                     </div>
                     
-                    <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @touchstart="if(n.sendable) n.send()">
+                    <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5 shrink-0" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @touchstart="if(n.sendable) n.send()">
                         <use href="images/icons.svg#circle-arrow-up"></use>
                     </svg>
     
@@ -138,7 +138,8 @@
     }
 
     .responding .respondable .response-field {
-        height: 58px;
+        min-height: 58px;
+        height: auto;
         border-top-width: 1px;
     }
 

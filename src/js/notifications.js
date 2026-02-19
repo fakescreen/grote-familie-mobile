@@ -1,7 +1,7 @@
 document.addEventListener('alpine:init', () => {
     Alpine.store('notifications', {
         list: [],
-        lockscreen: false,
+        lockscreen: true,  // Default to lockscreen (centered notifications)
         responding: false,
 
         addNotification: function(item) {
@@ -31,6 +31,14 @@ document.addEventListener('alpine:init', () => {
         endResponding: function() {
             this.responding = false;
             this.list.forEach(notification => { notification.blur(); });
+        },
+        expandNext(notif) {
+            setTimeout(() => {
+                const el = document.getElementById(notif.id);
+                if (el) {
+                    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true }));
+                }
+            }, 80);
         }
     });
 });
