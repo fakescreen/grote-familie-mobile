@@ -18,23 +18,15 @@ Building and watching for dev:
 yarn dev
 ```
 
-### Dist package
+### Build & Release
+Build to ./dist by running:
+
 ```
 yarn build
 ```
 
-## Production
-App is built with Le Million and SUGA in mind.
+For the release of a compressed package, add the release flag:
 
-## Internal job sheet
-(Multiple)
-
-# Creative Commons License
-!!! To Be Updated !!!
-**Attribution-ShareAlike 4.0 International**
-
-You are free to **Share** and **Adapt** when you follow **Attribution**, **ShareAlike** and **Don't append restrictions**.
-
-To conform to **Attribution**, mention the use of this app in a public post, a message in the repo comments section... or the end credits 🫣
-
-Read more: [creativecommons.org/licenses/by-sa/4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+```
+yarn build --release
+```

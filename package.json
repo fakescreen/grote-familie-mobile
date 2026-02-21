@@ -1,7 +1,8 @@
 {
   "name": "prop-os-simulator",
-  "version": "0.13.7",
+  "version": "0.13.0",
   "description": "",
+  "type": "module",
   "main": "index.js",
   "dependencies": {
     "concurrently": "^6.0.0",
@@ -10,10 +11,7 @@
   },
   "scripts": {
     "dev": "concurrently \"tailwindcss -i ./src/css/tailwind.css -o ./src/css/build.css --minify --watch\" \"vite\"",
-    "build": "tailwindcss -i ./src/css/tailwind.css -o ./src/css/build.css --minify && vite build",
+    "build": "node build.js",
     "preview": "vite preview"
-  },
-  "devDependencies": {
-    "glob": "^11.0.3"
   }
 }
