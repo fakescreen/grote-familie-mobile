@@ -1,100 +1,70 @@
 // Example data
 const mock = {
-    "title":"SC1",
-    "autoStart":false,
-    "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
-    "nickname":"Cow",
-    "i18n":"nl",
-    "playing":true,
-    "background":"images/default/wallpaper-2.jpg",
-    "opponent":"Unknown",
-    "actions":[
+    // Scene information
+    "title": "SC5.09", // The custom identifier
+    "i18n": "en", // Interface language
+    "mode": "light", // light or dark mode
+    "init": "lockscreen", // initial position of the animation (lockscreen, sleep, first action)
+    "lockscreenTime": false, // Display clock or battery graphic on lockscreen
+    "lockEnabled": true, // Enable return to lockscreen
 
+    // Main character ("owner")
+    "nickname":"Patience",
+    "background":"images/default/wallpaper-2.jpg",
+
+    "actions":[
+        // Single Image Action
         {
-            "answerDelay": "2",
-            "appType": "call",
-            "response": true,
-            "answer": "Let's give it a try",
-            "text": "Is it actor-proof? 🧐",
-            "timerInterval": "2",
-            "background": "images/default/wallpaper-2.jpg",
-            "info": "Is it actor-proof? 🧐",
-            "order": 1,
-            "timeout": true,
-            "animated": false,
-            "timer": false,
-            "interval": 0,
-            "audioDuration": 4,
-            "type": "notification",
-            "leadingKeypad": "",
-            "timeoutInterval": "2",
-            "opponent": "Jazz",
-            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-            "segment": "text",
-            "proximity": false,
-            "answerInterval": "10",
-            "responseText": "Let's make a very long text here so we can test...",
-            "leading": "contact",
-            "id": "LR1HdqVBGwVT9WJpvqFj"
-        },
-        
-        
-        {
-            "id": "call-outgoing",
-            "type": "call",
-            "segment": "outgoing",
-            "leading": "keypad",
-            "keypad": null,
-            "proximity": true,
-            "custom": true
-        },
-        {
-        "id": "single-camera",
-        "type": "single",
-        "segment": "camera",
-        "flash": true
+            "type": "single", // Picture and image action type
+            "segment": "image", // Action subtype
+            "custom": true,
+            "id": "KjDtR1ODjVv2PpWKHrCY",
+            
+            // App styles
+            "title": "Browser Search", // App header and title
+            "footer": "", // Tab bar preset
+            "theme": "", // Default theme, when not set
+            
+            // Image content
+            "scrollable": true, // allow to scroll when image is larger than screen
+            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771689910354?alt=media&token=0d81d987-1818-4731-846b-2e3b1165d472",
         }
     ],
-    "mode":"light",
+    
+    /* Techncial data
+    "autoStart":false,
+    "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
+    "playing":true,
     "timestamp":"2025-12-19T10:53:42Z",
-    "displayIcons":true,
-    "lockscreen":
-    "images/default/wallpaper-2.jpg",
-    "forceClick":false,
     "cleared":true,
     "sceneRef":"accounts/jonnydepony/productions/3krIIsh6fZ8Bjc2iWxRR/scenes/vGgX9YRHDQ6ky5qr0qUX",
-    "init":"lockscreen",
-    "lockscreenTime":false
+    */
 };
 
 /* 
 // Notification
     {
-        "answerDelay": "2",
-        "appType": "call",
-        "response": false,
-        "answer": false,
-        "text": "Is it actor-proof? 🧐",
-        "timerInterval": "2",
+        "type": "notification", // action type
+        "segment": "text", // text or audio subtype
+        "id": "LR1HdqVBGwVT9WJpvqFj",
+
+        // Owner
         "background": "images/default/wallpaper-2.jpg",
-        "info": "Is it actor-proof? 🧐",
-        "order": 1,
-        "timeout": true,
-        "animated": false,
-        "timer": false,
-        "interval": 0,
-        "audioDuration": 4,
-        "type": "notification",
-        "leadingKeypad": "",
-        "timeoutInterval": "2",
-        "opponent": "Jazz",
-        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544",
-        "segment": "text",
-        "proximity": false,
-        "answerInterval": "10",
-        "responseText": "hello",
-        "leading": "contact",
-        "id": "LR1HdqVBGwVT9WJpvqFj"
+        
+        // Opponent
+        "opponent": "Jazz", // callname
+        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544", // avatar
+        
+        // Notification
+        "text": "Is it actor-proof? 🧐", // message
+        "appType": "call", // app icon
+        "timeout": true, // hide after timout, when positioned on top (not lockscreen)
+        "timer": false, // action trigger count-down
+
+        // Expanded interaction
+        "response": true, // allow response expanse
+        "responseText": "Let's make a very long text here so we can test...", // response message
+        "audioDuration": 4, // when audio message, duration of the audio file in seconds
     },
 
 //Video call example data
@@ -161,23 +131,16 @@ const mock = {
 
 // Camera mode
     {
-        "id": "x7zDoo8Jx1h2P5FdSl7n",
-        "segment": "camera",
-        "footer": "",
-        "scrollable": false,
-        "theme": "",
-        "frontfacing": false,
-        "image": "",
-        "title": "",
-        "flash": true,
-        "info": "Selected image",
-        "type": "single",
-        "order": 0,
-        "mode": "photo",
-        "interval": 0,
-        "animated": false,
-        "background": "images/default/wallpaper-5.jpg"
-    }
+        "type": "single", // picture action type
+        "segment": "camera", // action subtype
+        "custom": false, // toggle to access custom html
+        "id": "GUMz6kNJEmDa0QRwTvBn",
+
+        "flash": true, // simulate camera flash when taking picture
+
+        // Owner
+        "background": "images/default/wallpaper-2.jpg",
+    },
 
 // Incoming call
     {
@@ -204,29 +167,20 @@ const mock = {
 
 // Outgoing call
     {
-        "id": "cbVy68HlLlKRi9xTsCje",
-        "answer": false,
-        "timeout": 2,
-        "answerDelay": "2",
-        "timerInterval": "3",
-        "ending": false,
-        "proximity": true,
-        "segment": "outgoing",
+        "type": "call", // call action type
+        "segment": "outgoing", // action subtype
+        "custom": true, // use custom html for this action: ./html/custom/sc1-call.html
+        "id": "C1q9H0klIbf84NdP0ndr",
+
+        // Owner
+        "background": "images/default/wallpaper-2.jpg",
+        
+        // Opponent
         "opponent": "Father",
-        "type": "call",
-        "endingDelay": "10",
-        "videocall": false,
-        "info": "",
-        "leadingKeypad": "",
-        "timer": false,
-        "leading": "contact",
-        "timeoutInterval": "2",
-        "order": 0,
-        "interval": 0,
-        "animated": false,
-        "background": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fproductions%2F1%2F1768397627519?alt=media",
-        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca"
-    }
+        "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2FIMG_2428.jpeg-1711206147027?alt=media&token=bc6bd014-c47b-4caf-a4c3-0f372f9b7aca", // avatar
+
+        "proximity": true, // darken screen when proximity sensor is covered
+    },
 
 // Keypad
     {

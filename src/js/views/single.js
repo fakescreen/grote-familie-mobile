@@ -21,6 +21,8 @@ class Single {
 
     initializeCamera() {
         const player = document.getElementById('cameraVideo');
+        if(!player) return;
+        
         const facingMode = this.action.frontfacing ? 'user' : 'environment';
 
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
