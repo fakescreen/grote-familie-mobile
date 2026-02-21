@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>POP Simulator</title>
+
+    <link rel="icon" href="images/icons/icon-robot.svg">
+    <link href="css/build.css" rel="stylesheet">
+    <script src="js/htmx.1.9.10.min.js"></script>
+    <script defer src="js/alpinejs.3.x.x.min.js"></script>
+    <script src="js/mock.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/simulator.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/views/call.js"></script>
+    <script src="js/views/contact.js"></script>
+    <script src="js/views/external.js"></script>
+    <script src="js/views/homescreen.js"></script>
+    <script src="js/views/keypad.js"></script>
+    <script src="js/views/lockscreen.js"></script>
+    <script src="js/views/single.js"></script>
+    <script src="js/views/special.js"></script>
+    <script src="js/notifications.js"></script>
+</head>
+<body class="bg-cover bg-no-repeat bg-black font-sans"  x-data="$store.actions">
+    
+    <!-- Preloader -->
+    <div id="preloader" 
+        class="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-3xl flex items-center justify-center transition-opacity duration-[400ms] ease-in-out">
+        <div class="preloader-dot w-3 h-3 rounded-full"></div>
+    </div>
+    
+    <!-- Default Lockscreen -->
+    <div class="fixed inset-0 bg-black bg-cover bg-center bg-no-repeat" 
+        :style=" manifest.background? `background-image: url(${manifest.background})`: `background-color: black;`"
+    >
+
+        <div class="flex flex-col justify-center items-center w-full p-12 se:p-8 mt-12 mb-8 se:mb-6 space-y-12 se:space-y-8" >
+
+            <div x-show="!manifest.lockscreenTime" x-text="`${$store.i18n.t('welcome-back')}, ${manifest.nickname}`" class="text-white/75 text-xl font-medium"></div>
+
+            <div x-show="!manifest.lockscreenTime" class="w-44 h-44 bg-slate-300/15 rounded-full backdrop-blur">
+                <img src="images/views/lockscreen-battery.svg" class="w-44">
+            </div>
+            <div x-show="manifest.lockscreenTime" x-text="manifest.lockscreenTime" class=" flex flex-col justify-center items-center h-40 bg-slate-200/10 border-2 border-white/20 p-2 w-full rounded-full backdrop-blur text-white text-[90px] font-bold"></div>
+        </div>
+
+        <!-- Footer Bar -->
+        <div class="fixed bottom-12 se:bottom-10 left-0 w-full flex items-center justify-between">
+
+            <!-- SVG icon camera -->
+            <div class="p-14 se:p-12" @click="evaluateNextAction(null, ['single'])">
+                <div class="backdrop-blur rounded-full w-[70px] h-[70px] flex items-center justify-center custom-circle">
+                    <img src="images/views/lockscreen-camera.svg" class="w-[70px]">
+                </div>
+            </div>
+
+            <!-- SVG icon call -->
+            <div class="p-14 se:p-12" @click="evaluateNextAction(null, ['keypad', 'contact', 'call', 'single'])">
+                <div class="backdrop-blur rounded-full w-[70px] h-[70px] flex items-center justify-center custom-circle">
+                    <img src="images/views/lockscreen-call.svg" class="w-[70px]">
+                </div>
+            </div>
+        </div>
+
+        <!-- Statusbar -->
+        <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between">
+            <img src="images/icons/icon-settings.svg">
+            <span class="flex-1"></span>
+            <img src="images/icons/icon-battery.svg">
+            <img src="images/icons/icon-signal.svg">
+        </div>
+
+    </div>
+
+    <!-- Views  -->
+    <div>
+        <template x-for="view in views" :key="view.id">
+            <div 
+                :id="`view-${view.id}`"
+                class="fixed inset-0 overflow-hidden text-white bg-black transition-all ease-in-out duration-400" 
+                :class="transition(view.id)"
+                x-data="{action: view, i18n: $store.i18n, active: current.actionId}"
+            ></div>
+        </template>
+    </div>
+
+    <!-- Notifications -->
+    <section x-show="Alpine.store('notifications').list.length > 0" id="notifications"></section>
+
+    <!-- Sleep -->
+    <div class="absolute inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 touch-none`" @click="wakeUp"></div>
+
+<style>
+    
+    .cursor-blink::after {
+        content: "|";
+        opacity: 1;
+        animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+        to {
+            opacity: 0;
+        }
+    }
+</style>
+
+<script defer>
+
+    const manifest = { loaded: false };
+
+    // Preloader functionality
+    window.addEventListener('DOMContentLoaded', () => {
+        const preloader = document.getElementById('preloader');
+        
+        // After 0.4s, start fade out, then remove from DOM
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            
+            setTimeout(() => { preloader.remove(); }, 400);
+        }, 400);
+    });
+
+</script>
+</body>
+</html>

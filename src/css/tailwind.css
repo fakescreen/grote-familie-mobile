@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(../fonts/Roboto-Bold.ttf) format('truetype');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 200;
+        font-display: swap;
+        src: url(../fonts/Roboto-Light.ttf) format('truetype');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url(../fonts/Roboto-Medium.ttf) format('truetype');
+    }
+    @font-face {
+        font-family: 'Roboto';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url(../fonts/Roboto-Regular.ttf) format('truetype');
+    }
+}
+
+.ping-big-gradient {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: 8px;
+    border-radius: 28px;
+    background: linear-gradient(-38deg, #3713C9, #37B3F9, #00DF74);
+}
+
+.ping-big-gradient .inner-big {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 25px;
+}
+
+
+/* Transitions 
+*/
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(25%);
+    }
+}
+
+@keyframes slideAndFade {
+    0% {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-and-fade {
+    animation: slideAndFade 0.25s ease-out forwards;
+}
+
+@keyframes slow-ping {
+    50% {
+      opacity: .2;
+      transform: scale(1.3);
+    }
+  }
+  
+.animate-slow-ping {
+    animation: slow-ping 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes slow-ping-alt {
+    50% {
+      opacity: .24;
+      transform: scale(1.6);
+    }
+  }
+  
+.animate-slow-ping-alt {
+    animation: slow-ping-alt 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes svg-ping {
+    50% {
+      opacity: .4;
+      transform: scale(1.24);
+    }
+  }
+  
+.animate-svg-ping {
+    animation: svg-ping 2s ease-out infinite;
+    transform-origin: center;
+}
+/* Preloader animations */
+@keyframes preloader-color {
+    0% {
+        background-color: #ff6b35; /* orange */
+    }
+    50% {
+        background-color: #ff006e; /* magenta */
+    }
+    100% {
+        background-color: #ffd60a; /* yellow */
+    }
+}
+
+.preloader-dot {
+    animation: preloader-color 0.8s ease-in-out forwards;
+}
