@@ -6,8 +6,7 @@
 
     <title>POP Simulator</title>
 
-    <link rel="icon" href="images/brand/icon-rounded-96x96.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/brand/icon-180x180.png">
+    <link rel="icon" href="images/icons/icon-robot.svg">
     <link href="css/build.css" rel="stylesheet">
     <script src="js/htmx.1.9.10.min.js"></script>
     <script defer src="js/alpinejs.3.x.x.min.js"></script>
@@ -43,7 +42,7 @@
             <div x-show="!manifest.lockscreenTime" x-text="`${$store.i18n.t('welcome-back')}, ${manifest.nickname}`" class="text-white/75 text-xl font-medium"></div>
 
             <div x-show="!manifest.lockscreenTime" class="w-44 h-44 bg-slate-300/15 rounded-full backdrop-blur">
-                <img src="images/lockscreen-battery.svg" class="w-44">
+                <img src="images/views/lockscreen-battery.svg" class="w-44">
             </div>
             <div x-show="manifest.lockscreenTime" x-text="manifest.lockscreenTime" class=" flex flex-col justify-center items-center h-40 bg-slate-200/10 border-2 border-white/20 p-2 w-full rounded-full backdrop-blur text-white text-[90px] font-bold"></div>
         </div>
@@ -54,14 +53,14 @@
             <!-- SVG icon camera -->
             <div class="p-14 se:p-12" @click="evaluateNextAction(null, ['single'])">
                 <div class="backdrop-blur rounded-full w-[70px] h-[70px] flex items-center justify-center custom-circle">
-                    <img src="images/lockscreen-camera.svg" class="w-[70px]">
+                    <img src="images/views/lockscreen-camera.svg" class="w-[70px]">
                 </div>
             </div>
 
             <!-- SVG icon call -->
             <div class="p-14 se:p-12" @click="evaluateNextAction(null, ['keypad', 'contact', 'call', 'single'])">
                 <div class="backdrop-blur rounded-full w-[70px] h-[70px] flex items-center justify-center custom-circle">
-                    <img src="images/lockscreen-call.svg" class="w-[70px]">
+                    <img src="images/views/lockscreen-call.svg" class="w-[70px]">
                 </div>
             </div>
         </div>
@@ -117,29 +116,13 @@
     window.addEventListener('DOMContentLoaded', () => {
         const preloader = document.getElementById('preloader');
         
-        // After 0.8s, start fade out
+        // After 0.4s, start fade out, then remove from DOM
         setTimeout(() => {
             preloader.style.opacity = '0';
             
-            // After fade out completes (0.4s), remove from DOM
-            setTimeout(() => {
-                preloader.remove();
-            }, 400);
-        }, 800);
+            setTimeout(() => { preloader.remove(); }, 400);
+        }, 400);
     });
-
-
-    /*document.addEventListener('alpine:init', () => {
-
-
-        
-        // Use mock data when required
-        if(!window.location.href.includes("manifest")) 
-        {
-            var message = mock;
-            window.postMessage(message, window.location.origin);
-        }
-    });*/
 
 </script>
 </body>

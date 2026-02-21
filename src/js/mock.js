@@ -1,5 +1,6 @@
 // Example data
 const mock = {
+    "title":"SC1",
     "autoStart":false,
     "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
     "nickname":"Cow",
@@ -39,12 +40,13 @@ const mock = {
         
         
         {
-        "id": "call-outgoing",
-        "type": "call",
-        "segment": "outgoing",
-        "leading": "keypad",
-        "keypad": null,
-        "proximity": true
+            "id": "call-outgoing",
+            "type": "call",
+            "segment": "outgoing",
+            "leading": "keypad",
+            "keypad": null,
+            "proximity": true,
+            "custom": true
         },
         {
         "id": "single-camera",
@@ -62,7 +64,6 @@ const mock = {
     "cleared":true,
     "sceneRef":"accounts/jonnydepony/productions/3krIIsh6fZ8Bjc2iWxRR/scenes/vGgX9YRHDQ6ky5qr0qUX",
     "init":"lockscreen",
-    "title":"SC1",
     "lockscreenTime":false
 };
 

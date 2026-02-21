@@ -40,9 +40,9 @@
 
     <!-- Call Navigation -->
     <div class="fixed w-full flex flex-col items-center bottom-20 x:bottom-16 se:bottom-10 left-0 select-none">
-        <img x-show="'incoming' === action.segment" :src="`images/callnav-incoming${action.videocall?'-video':''}.svg`" class="shrink-0">
-        <img x-show="'ongoing' === action.segment" :src="`images/callnav-ongoing${speaker?'-speaker':''}.svg`" class="shrink-0">
-        <img x-show="!['incoming', 'ongoing'].includes(action.segment)" :src="`images/callnav-${action.segment || 'incoming'}.svg`" class="shrink-0">
+        <img x-show="'incoming' === action.segment" :src="`images/views/callnav-incoming${action.videocall?'-video':''}.svg`" class="shrink-0">
+        <img x-show="'ongoing' === action.segment" :src="`images/views/callnav-ongoing${speaker?'-speaker':''}.svg`" class="shrink-0">
+        <img x-show="!['incoming', 'ongoing'].includes(action.segment)" :src="`images/views/callnav-${action.segment || 'incoming'}.svg`" class="shrink-0">
     </div>
 
     <!-- Click Areas -->

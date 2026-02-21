@@ -47,7 +47,7 @@
     <div x-show="action.segment == 'image' && action.title && action.footer" 
     class="fixed left-0 right-0 bottom-0 flex py-2.5 se:py-2.5 pl-4.5 pr-[96px] se:h-20 h-[86px] bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-t border-gray-900/10 dark:border-white/10">
         <div class="flex-grow h-[42px] bg-[#DAE1E9] border border-[#BDC6D7] rounded-full"></div>
-        <img src="images/single-footer-message.svg" class="absolute top-2.5 right-4.5" />
+        <img src="images/views/single-footer-message.svg" class="absolute top-2.5 right-4.5" />
     </div>
 
     <!-- Camera View -->
@@ -67,7 +67,7 @@
             
             <div class="flex flex-grow">
                 <div class="bg-black/40 flex-auto"></div>
-                <div class="w-[345px] mx-auto bg-top bg-no-repeat relative" style="background-image: url('images/camera-markers-top.svg')" @click="toggle = !toggle; if(action.mode != 'video') { setTimeout(() => { toggle = !toggle }, 100); }">
+                <div class="w-[345px] mx-auto bg-top bg-no-repeat relative" style="background-image: url('images/views/camera-markers-top.svg')" @click="toggle = !toggle; if(action.mode != 'video') { setTimeout(() => { toggle = !toggle }, 100); }">
                     <svg class="absolute bottom-0" width="345" height="106" viewBox="0 0 345 106" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M-1.50804e-06 71.5L0.999998 71.5L1 105L34.5 105L34.5 106L0 106L-1.50804e-06 71.5Z" fill="white" fill-opacity="0.6"/>
                         <path d="M310.5 106L310.5 105L344 105L344 71.5L345 71.5L345 106L310.5 106Z" fill="white" fill-opacity="0.6"/>

@@ -5,7 +5,7 @@
     :class="{
         '!top-[0%] responding backdrop-blur-2xl h-full bg-white/15 dark:bg-black/15 !justify-center': notif.responding,
         '!top-[0%] no-lock !justify-start touch-none': !notif.lockscreen}"
-    @touchstart="if(notif.responding) notif.endResponding()"
+    @click="if(notif.responding) notif.endResponding()"
 >
     <!-- Considerations -->
     <!-- enabling click events outside lockscreen will disable back-to-lockscreen-->
@@ -15,9 +15,10 @@
             :id="n.id"
             :class="{'faded': n.faded, 'first': n.first}"
             class="notification w-full text-gray-900 dark:text-white bg-white/90 dark:bg-black/65 backdrop-blur-lg rounded-lg shadow-notification dark:shadow-notificationDark"
-            @click.stop="if(!n.response) evaluateNextAction(n.id, [n.appType, 'single', 'external'])"
-            @touchstart.stop="if(n.response && !n.expanded) timer = setTimeout(() => { n.expand($event);  }, n.threshold)"
-            @touchend.stop="if(n.response) clearTimeout(timer)"
+            @click.stop="
+                if(!n.response) { evaluateNextAction(n.id, [n.appType, 'single', 'external']); }
+                else if(!n.expanded) { n.expand($event); }
+            "
         >
             <div class="flex items-center justify-between px-4 py-3 touch-none">
                 <div class="flex space-x-3 items-center">
@@ -45,7 +46,7 @@
                         <use href="images/icons.svg#trash-x-outline"></use>
                     </svg>
                     <div x-show="n.state == 'audio'" class="flex items-center flex-grow bg-white dark:bg-black rounded-full gap-2 py-1.5 px-3">
-                        <svg class="w-6 h-6 fill-gray-700 dark:fill-gray-100" @click="if(!n.progress) n.startAudio(n);">
+                        <svg class="w-6 h-6 fill-gray-700 dark:fill-gray-100" @click.stop="if(!n.progress) n.startAudio(n);">
                             <use :href="`images/icons.svg#player-${n.progress? 'pause': 'play'}`"></use>
                         </svg>
                         
@@ -68,7 +69,7 @@
                         </svg>
                     </div>
                     
-                    <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5 shrink-0" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @touchstart="if(n.sendable) n.send()">
+                    <svg x-show="n.state != 'audio' && !n.sent" class="w-8 h-8 mx-0.5 shrink-0" :class="!n.sendable && n.state != 'rec'? 'fill-gray-400': n.state != 'rec'? 'fill-cyan-500': n.sendable? 'fill-white': 'hidden'" :class="n.state=='text'? n.currentInput? 'fill-cyan-500': : 'fill-white'" @click.stop="if(n.sendable) n.send()">
                         <use href="images/icons.svg#circle-arrow-up"></use>
                     </svg>
     

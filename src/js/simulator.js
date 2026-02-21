@@ -82,7 +82,11 @@ document.addEventListener('alpine:init', () => {
             this.views = this.manifest.actions.filter(action => action.type !== 'notification');
 
             this.views.forEach((view, key) => {
-                addComponent(`html/view-${view.type}.html`, `view-${view.id}`, (key + 1) * 40)
+                const htmlPath = view.custom 
+                    ? `html/custom/${this.manifest.title.toLowerCase()}-${view.type}.html`
+                    : `html/view-${view.type}.html`;
+                
+                addComponent(htmlPath, `view-${view.id}`, (key + 1) * 40)
             });
 
             // Load notifications layer
@@ -231,18 +235,6 @@ function triggerAction(n) {
     else {
         Alpine.store('app').updateCurrentPage(action.type, action);
         
-        /*/ External target
-        if(action.segment=="prototype" && action.target) {
-            
-            console.log(`Attempt to open ${action.target}://#`);
-            actionBack(action);
-            
-        }
-
-        // Proximity
-        if(action.type=="call" && action.proximity) {
-            actionBack(action);
-        }*/
     }
 
     if(nextAction && nextAction.interval) {
@@ -376,36 +368,4 @@ wakeUp = function() {
 settings = function(key) {
     return Alpine.store('actions').manifest[key] || null;
 }
-
-/*/ Receive scenario update from Controller 
-function controller(ping) {
-    if(!flowState.actions) return;
-    
-    // Handle first interval 
-    if(ping.startPlay) negotiateInterval(0);
-
-    // Play-Pause
-    else if(ping.index === undefined) {
-
-        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
-        if(ping.playing) {
-            triggered = negotiateInterval(++flowState.action);
-            if(!triggered) triggerAction(flowState.action);
-        }
-    }
-
-    // Jump to Action
-    else if(ping.playing) {
-        if(flowState.lastTimeout) clearTimeout(flowState.lastTimeout);
-        triggerAction(ping.index);
-    }
-
-    // Reset
-    else if(ping.index === 0) {
-        Alpine.store('app').updateCurrentPage(flowState.init.init, flowState.init);
-        Alpine.store('notifications').clearNotifications();
-
-        flowState.action = -1;
-    }
-}*/
 
