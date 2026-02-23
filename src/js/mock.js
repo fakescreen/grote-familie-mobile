@@ -27,7 +27,7 @@ const mock = {
             
             // Image content
             "scrollable": true, // allow to scroll when image is larger than screen
-            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771689910354?alt=media&token=0d81d987-1818-4731-846b-2e3b1165d472",
+            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771867800873?alt=media&token=84904706-53cc-4f33-9108-980a87450c6f",
         }
     ],
     

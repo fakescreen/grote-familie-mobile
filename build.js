@@ -1,5 +1,5 @@
 import { execSync } from 'child_process'
-import { existsSync, mkdirSync } from 'fs'
+import { existsSync, mkdirSync, unlinkSync } from 'fs'
 
 // Check if --release flag is present
 const isRelease = process.argv.includes('--release')
@@ -20,9 +20,17 @@ if (isRelease) {
     mkdirSync('release', { recursive: true })
   }
 
+  const zipPath = 'release/webpack_local-latest.zip'
+  
+  // Remove existing zip file if it exists
+  if (existsSync(zipPath)) {
+    console.log('🗑️  Removing existing release package...')
+    unlinkSync(zipPath)
+  }
+
   // Create zip file
   try {
-    execSync('cd dist && zip -r ../release/webpack_local-latest.zip .', { stdio: 'inherit' })
+    execSync('zip -r release/webpack_local-latest.zip dist', { stdio: 'inherit' })
     console.log('✅ Release package created at: release/webpack_local-latest.zip')
   } catch (error) {
     console.error('❌ Failed to create release package:', error.message)

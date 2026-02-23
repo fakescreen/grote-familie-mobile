@@ -1,55 +1,83 @@
-
 <div
-    x-data="{ toggle: false, single: null }"
-    x-init="single = new Single(action);"
+    x-data="{ 
+        step: 0,
+        searchText: '',
+        placeholder: 'Search the web',
+        predefinedText:'Contraception statistics',
+        suggests: [],
+        suggestList: ['Cinderalla', 'Collective bargaining', 'Controlled reaction', 'Contrived series', 'Contracts in AI', 'Contraception stats', 'Favourite Contraptions', 'Contact cards', 'Contraception data', 'Contraception info', 'Birth control stats', 'Contraception chart', 'Contraception risks', 'Contraception types', 'Contraception usage', 'Contraception report', 'Contraception statistics'],
+        updateSearchText(event) {
+            this.step = event.target.value.length? 1 : 0;
+            
+            const baseString = this.predefinedText.substring(0, event.target.value.length);
+            this.searchText = event.target.value.length? baseString + '|': '';
+
+            this.suggests = this.suggestList.filter(item => item.toLowerCase().includes(baseString.toLowerCase()));
+        },
+        finishSearch() {
+            this.searchText = this.predefinedText;
+            this.suggests = [];
+            this.step = 2;
+            setTimeout(() => {
+                this.step = 3;
+            }, 500);
+        }
+    }"
+    x-init="document.addEventListener('keypress', (event) => {
+        if (event.key == 'Enter') {
+            finishSearch();
+        }
+    })"
 >
 
-    <div>
-        <!-- Backdrop -->
-        <div class="fixed inset-0 bg-center bg-no-repeat bg-gray-50 dark:bg-gray-950 placeholder"></div>
+    <div class="fixed inset-0 bg-white text-gray-900">
 
-        <!-- Image -->
-        <div x-show="action.image" class="fixed inset-0" :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`" @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
+        <!-- Search landing Image -->
+        <div x-show="step == 0" class="fixed flex justify-center items-center inset-0">
+            <img src="images/custom/sc5.09-search-landing.png" class="pt-24">
+        </div>
+
+        <!-- Results Image -->
+        <div x-show="action.image && step > 2" class="fixed inset-0" :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`" @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
             <img :src="action.image" class="w-full h-auto">
         </div>
+
+        <!-- Search suggestions -->
+        <div x-show="step == 1" class="p-4 mt-28" @click="finishSearch">
+            <template x-for="(title, index) in suggests" :key="index">
+                <div class="flex items-center py-3 gap-2 border-b border-gray-900/10">
+                    <img src="images/custom/sc5.09-search.svg" class="h-6.5 max-h-min" />
+                    <div class="flex-grow text-lg text-gray-700" x-text="title"></div>
+                    <img src="images/custom/sc5.09-link.svg" class="h-[32px] max-h-min" />
+                </div>
+            </template>
+        </div>
+
     </div>
 
     <!-- App Header overlay -->
     <div x-show="action.title">
-        <div class="fixed flex items-end justify-between py-1.5 se:py-2 px-4 left-0 right-0 top-0 se:h-20 bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-b border-gray-900/10 dark:border-white/10" :class="action.theme? 'h-[94px]':'h-[88px]'">
-            <div class="flex items-center justify-start">
-                <svg x-show="action.theme!=''" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#0194D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+        <div class="fixed flex flex-col gap-1 py-1.5 se:py-2 px-4 left-0 right-0 top-0 h-[124px] bg-white/95 backdrop-blur-2xl border-b border-gray-900/15" :class="action.theme? 'h-[94px]':'h-[88px]'">
+            
+            <div class=" text-center pt-12 text-gray-900" x-text="action.title"></div>
+            <div class="flex">
+                <div class="flex items-center justify-start">
+                    <img src="images/custom/sc5.09-search.svg" />
+                </div>
+                <div class="flex-grow relative">
+                    <div x-text="searchText" class="text-gray-900 text-lg font-medium py-1 px-3 h-9 terminal-line"></div>
+                    <input x-ref="focusField" :placeholder="placeholder" id="focusField" autofocus type="text" x-on:input="updateSearchText($event)" class="absolute text-lg left-3 right-0 bg-white/0 top-0 h-9 focus:outline-none text-black/0">
+                </div>
+                <div class="flex items-center justify-end">
+                    <img src="images/custom/sc5.09-camera.svg" />
+                </div>
             </div>
-            <div class="text-gray-900 dark:text-gray-100" 
-                :class="{
-                    'text-lg font-medium': action.theme != '',
-                }" 
-                x-text="action.title"></div>
-            <div class="flex items-center justify-end">
-                <svg x-show="action.theme==='app'" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="14" cy="14" r="10.2" stroke="#0194D4" stroke-width="1.6"/>
-                    <circle cx="9" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="19" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="14" cy="14" r="1" fill="#0194D4"/>
-                </svg>
-                <svg x-show="action.theme==='message'" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.75049 5.7505C6.82871 4.6446 8.11579 3.7638 9.53707 3.1592C10.9583 2.55459 12.4855 2.23822 14.03 2.22844C15.5745 2.21865 17.1056 2.51564 18.5344 3.10218C19.9632 3.68873 21.2614 4.55314 22.3535 5.64529C23.4457 6.73744 24.3101 8.03558 24.8966 9.4644C25.4832 10.8932 25.7802 12.4243 25.7704 13.9688C25.7606 15.5133 25.4442 17.0405 24.8396 18.4618C24.235 19.883 23.3542 21.1701 22.2483 22.2483C20.048 24.3735 17.1009 25.5494 14.042 25.5229C10.983 25.4963 8.05687 24.2693 5.89377 22.1062C3.73068 19.9431 2.50371 17.017 2.47713 13.958C2.45054 10.899 3.62648 7.95202 5.75166 5.75166L5.75049 5.7505ZM15.1667 10.5C15.1667 10.1906 15.0437 9.89383 14.8249 9.67504C14.6062 9.45625 14.3094 9.33333 14 9.33333C13.6906 9.33333 13.3938 9.45625 13.175 9.67504C12.9562 9.89383 12.8333 10.1906 12.8333 10.5V12.8333H10.5C10.1906 12.8333 9.89382 12.9562 9.67503 13.175C9.45624 13.3938 9.33332 13.6906 9.33332 14C9.33332 14.3094 9.45624 14.6062 9.67503 14.825C9.89382 15.0437 10.1906 15.1667 10.5 15.1667H12.8333V17.5C12.8333 17.8094 12.9562 18.1062 13.175 18.325C13.3938 18.5437 13.6906 18.6667 14 18.6667C14.3094 18.6667 14.6062 18.5437 14.8249 18.325C15.0437 18.1062 15.1667 17.8094 15.1667 17.5V15.1667H17.5C17.8094 15.1667 18.1062 15.0437 18.3249 14.825C18.5437 14.6062 18.6667 14.3094 18.6667 14C18.6667 13.6906 18.5437 13.3938 18.3249 13.175C18.1062 12.9562 17.8094 12.8333 17.5 12.8333H15.1667V10.5Z" fill="#0194D4"/>
-                </svg>
-            </div>
+    
         </div>
     </div>
 
-    <!-- App Footer overlay -->
-    <div x-show="action.title && action.footer" 
-    class="fixed left-0 right-0 bottom-0 flex py-2.5 se:py-2.5 pl-4.5 pr-[96px] se:h-20 h-[86px] bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-t border-gray-900/10 dark:border-white/10">
-        <div class="flex-grow h-[42px] bg-[#DAE1E9] border border-[#BDC6D7] rounded-full"></div>
-        <img src="images/views/single-footer-message.svg" class="absolute top-2.5 right-4.5" />
-    </div>
-
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert dark:invert-0" @click="settings('lockEnabled')? $store.actions.retract() : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert" @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
@@ -59,11 +87,6 @@
 </div>
 
 <style>
-    .placeholder {
-       background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI0IiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyNCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIG9wYWNpdHk9IjAuNCI+CjxwYXRoIGQ9Ik02MCAwQzg0Ljc2MDUgMCAxMDYuMDE3IDE0Ljk5OTYgMTE1LjE4MiAzNi40MDcyQzExMC4zMTUgMzMuMDAwNyAxMDQuMzkxIDMxIDk4IDMxQzgxLjQzMTUgMzEgNjggNDQuNDMxNSA2OCA2MUM2OCA3Ny41Njg1IDgxLjQzMTUgOTEgOTggOTFDMTAzLjgyNCA5MSAxMDkuMjU5IDg5LjMzNzggMTEzLjg2IDg2LjQ2NThDMTA0LjA4MSAxMDYuMzMgODMuNjM3MiAxMjAgNjAgMTIwQzI2Ljg2MzMgMTIwIDAgOTMuMTM2NyAwIDYwQzAgMjYuODYzMyAyNi44NjMzIDAgNjAgMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik02MCAxMjBDMjYuODYzMyAxMjAgMCA5My4xMzY3IDAgNjBDMCAyNi44NjMzIDI2Ljg2MzMgMCA2MCAwVjEyMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik05OCAzNUMxMTIuMzU5IDM1IDEyNCA0Ni42NDA2IDEyNCA2MUMxMjQgNzUuMzU5NCAxMTIuMzU5IDg3IDk4IDg3QzgzLjY0MDYgODcgNzIgNzUuMzU5NCA3MiA2MUM3MiA0Ni42NDA2IDgzLjY0MDYgMzUgOTggMzVaTTEwMCA2M0M5Ni4xMzQgNjMgOTMgNjYuMTM0IDkzIDcwQzkzIDczLjg2NiA5Ni4xMzQgNzcgMTAwIDc3QzEwMy44NjYgNzcgMTA3IDczLjg2NiAxMDcgNzBDMTA3IDY2LjEzNCAxMDMuODY2IDYzIDEwMCA2M1pNMTExIDYyQzEwOC43OTEgNjIgMTA3IDYzLjc5MDkgMTA3IDY2QzEwNyA2OC4yMDkxIDEwOC43OTEgNzAgMTExIDcwQzExMy4yMDkgNzAgMTE1IDY4LjIwOTEgMTE1IDY2QzExNSA2My43OTA5IDExMy4yMDkgNjIgMTExIDYyWk0xMDEgNDdDOTkuMzQzMSA0NyA5OCA0OC4zNDMxIDk4IDUwQzk4IDUxLjY1NjkgOTkuMzQzMSA1MyAxMDEgNTNDMTAyLjY1NyA1MyAxMDQgNTEuNjU2OSAxMDQgNTBDMTA0IDQ4LjM0MzEgMTAyLjY1NyA0NyAxMDEgNDdaIiBmaWxsPSIjOTk5OTk5IiBmaWxsLW9wYWNpdHk9IjAuMTUiLz4KPC9nPgo8L3N2Zz4K");
-       background-repeat: no-repeat;
-       background-position: center;
-    }
 
     #cameraVideo {
         transform: translateZ(0); /* Force hardware acceleration */
