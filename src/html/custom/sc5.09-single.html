@@ -1,3 +1,8 @@
+<!-- 
+    Data input: ./js/mock.js
+    JS framework: AlpineJS
+    CSS: TailwindCSS
+-->
 <div
     x-data="{ 
         step: 0,
@@ -18,6 +23,7 @@
             this.searchText = this.predefinedText;
             this.suggests = [];
             this.step = 2;
+            this.$refs.focusField.blur();
             setTimeout(() => {
                 this.step = 3;
             }, 500);
@@ -57,9 +63,9 @@
 
     <!-- App Header overlay -->
     <div x-show="action.title">
-        <div class="fixed flex flex-col gap-1 py-1.5 se:py-2 px-4 left-0 right-0 top-0 h-[124px] bg-white/95 backdrop-blur-2xl border-b border-gray-900/15" :class="action.theme? 'h-[94px]':'h-[88px]'">
+        <div class="fixed flex flex-col h-[120px] gap-1 py-1.5 se:py-2 px-4 left-0 right-0 top-0 bg-white/95 backdrop-blur-2xl border-b border-gray-900/15">
             
-            <div class=" text-center pt-12 text-gray-900" x-text="action.title"></div>
+            <div class=" text-center pt-[44px] text-gray-900" x-text="action.title"></div>
             <div class="flex">
                 <div class="flex items-center justify-start">
                     <img src="images/custom/sc5.09-search.svg" />
@@ -69,7 +75,7 @@
                     <input x-ref="focusField" :placeholder="placeholder" id="focusField" autofocus type="text" x-on:input="updateSearchText($event)" class="absolute text-lg left-3 right-0 bg-white/0 top-0 h-9 focus:outline-none text-black/0">
                 </div>
                 <div class="flex items-center justify-end">
-                    <img src="images/custom/sc5.09-camera.svg" />
+                    <img src="images/custom/sc5.09-camera.svg" class="h-7 w-7" />
                 </div>
             </div>
     

@@ -21,7 +21,7 @@ const mock = {
             "id": "KjDtR1ODjVv2PpWKHrCY",
             
             // App styles
-            "title": "Browser Search", // App header and title
+            "title": "Search", // App header and title
             "footer": "", // Tab bar preset
             "theme": "", // Default theme, when not set
             
