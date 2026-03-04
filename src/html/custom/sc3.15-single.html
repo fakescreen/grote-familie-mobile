@@ -1,0 +1,57 @@
+<!-- 
+    Data input: ./js/mock.js (not needed for this page, but included for consistency with other pages)
+    JS framework: AlpineJS
+    CSS: TailwindCSS
+-->
+<div
+    x-data="{ 
+        recording: 0,
+        playing: 0,
+        showMemo: false,
+    }"
+>
+
+    <div class="fixed inset-0 bg-[#EBF0F5] text-gray-900">
+
+        <!-- Audio memo -->
+        <div x-show="showMemo" class="fixed flex justify-center items-center inset-0">
+            
+        </div>
+
+    </div>
+
+    <!-- App Header overlay -->
+    <div>
+        <div class="fixed flex items-end justify-between py-1.5 px-4 left-0 right-0 top-0 bg-gray-50/95 backdrop-blur-2xl border-b border-gray-900/10 h-[94px]">
+            <div class="flex items-center justify-start">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#0194D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <div x-text="action.title" class="text-gray-900 text-lg font-medium"></div>
+
+            <div class="flex items-center justify-end">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="14" cy="14" r="10.2" stroke="#0194D4" stroke-width="1.6"/>
+                    <circle cx="9" cy="14" r="1" fill="#0194D4"/>
+                    <circle cx="19" cy="14" r="1" fill="#0194D4"/>
+                    <circle cx="14" cy="14" r="1" fill="#0194D4"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statusbar -->
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert" @click="settings('lockEnabled')? $store.actions.retract() : null">
+        <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
+        <span class="flex-1"></span>
+        <img src="images/icons/icon-battery.svg">
+        <img src="images/icons/icon-signal.svg">
+    </div>
+
+</div>
+
+<style>
+
+</style>

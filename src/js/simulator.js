@@ -77,10 +77,11 @@ document.addEventListener('alpine:init', () => {
                     this.manifest.init = "lockscreen";
                 }
             }
+            
 
             this.actions = this.manifest.actions.filter(action => action.id != undefined);
             this.views = this.manifest.actions.filter(action => action.type !== 'notification');
-
+           
             this.views.forEach((view, key) => {
                 const htmlPath = view.custom 
                     ? `html/custom/${this.manifest.title.toLowerCase()}-${view.type}.html`
@@ -95,10 +96,10 @@ document.addEventListener('alpine:init', () => {
             
             // Load dark/light mode
             window.document.body.classList.add(this.manifest.mode);
-
+             
             // display first view
             if(this.views.length)
-                this.setNextAction(0, this.manifest.autoStart);
+                this.setNextAction(0, this.manifest.autoStart || this.manifest.init == "action");
 
             this.populated = true;
         },
@@ -127,7 +128,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         setNextAction: function (id, play = false) {
-            
+
             if(id < this.actions.length) {
                 const interval = this.actions[id].interval;
                 

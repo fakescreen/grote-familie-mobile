@@ -1,33 +1,30 @@
 // Example data
 const mock = {
     // Scene information
-    "title": "SC5.09", // The custom identifier
+    "title": "SC3.15", // The custom identifier
     "i18n": "en", // Interface language
     "mode": "light", // light or dark mode
-    "init": "lockscreen", // initial position of the animation (lockscreen, sleep, first action)
+    "init": "action", // initial position of the animation (lockscreen, sleep, first action)
     "lockscreenTime": false, // Display clock or battery graphic on lockscreen
     "lockEnabled": true, // Enable return to lockscreen
 
     // Main character ("owner")
-    "nickname":"Patience",
+    "nickname":"Audio User",
     "background":"images/default/wallpaper-2.jpg",
 
     "actions":[
         // Single Image Action
         {
+            // App styles
+            "title": "Audio memo", // App header and title
+            
             "type": "single", // Picture and image action type
             "segment": "image", // Action subtype
             "custom": true,
             "id": "KjDtR1ODjVv2PpWKHrCY",
+            "interval": 0.1, // Time before action is triggered in seconds
             
-            // App styles
-            "title": "Search", // App header and title
-            "footer": "", // Tab bar preset
-            "theme": "", // Default theme, when not set
             
-            // Image content
-            "scrollable": true, // allow to scroll when image is larger than screen
-            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771867800873?alt=media&token=84904706-53cc-4f33-9108-980a87450c6f",
         }
     ],
     
@@ -40,6 +37,32 @@ const mock = {
     "sceneRef":"accounts/jonnydepony/productions/3krIIsh6fZ8Bjc2iWxRR/scenes/vGgX9YRHDQ6ky5qr0qUX",
     */
 };
+
+/* Data SC5.09
+{
+    "title": "SC5.09",
+    "i18n": "en",
+    "mode": "light",
+    "init": "lockscreen",
+    "lockscreenTime": false,
+    "lockEnabled": true,
+    "nickname":"Patience",
+    "background":"images/default/wallpaper-2.jpg",
+    "actions":[
+        {
+            "type": "single",
+            "segment": "image",
+            "custom": true,
+            "id": "KjDtR1ODjVv2PpWKHrCY",
+            "title": "Search",
+            "footer": "",
+            "theme": "",
+            "scrollable": true, // allow to scroll when image is larger than screen
+            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771867800873?alt=media&token=84904706-53cc-4f33-9108-980a87450c6f",
+        }
+    ]
+};
+*/
 
 /* 
 // Notification
