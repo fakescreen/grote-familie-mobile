@@ -3,108 +3,125 @@
     JS framework: AlpineJS
     CSS: TailwindCSS
 -->
-<div
-    x-data="{ 
-        step: 0,
-        searchText: '',
-        placeholder: 'Search the web',
-        predefinedText:'Contraception statistics',
-        suggests: [],
-        suggestList: ['Cinderalla', 'Collective bargaining', 'Controlled reaction', 'Contrived series', 'Contracts in AI', 'Contraception stats', 'Favourite Contraptions', 'Contact cards', 'Contraception data', 'Contraception info', 'Birth control stats', 'Contraception chart', 'Contraception risks', 'Contraception types', 'Contraception usage', 'Contraception report', 'Contraception statistics'],
-        updateSearchText(event) {
-            this.step = event.target.value.length? 1 : 0;
-            
-            const baseString = this.predefinedText.substring(0, event.target.value.length);
-            this.searchText = event.target.value.length? baseString + '|': '';
-
-            this.suggests = this.suggestList.filter(item => item.toLowerCase().includes(baseString.toLowerCase()));
-        },
-        finishSearch() {
-            this.searchText = this.predefinedText;
-            this.suggests = [];
-            this.step = 2;
-            this.$refs.focusField.blur();
+<div x-data="{
+    step: 0,
+    inputText: '',
+    targetText: 'Tomorrow?',
+    updateInput(e) {
+        if (this.step !== 1) {
+            e.target.value = '';
+            return;
+        }
+        let len = e.target.value.length;
+        if (len > this.targetText.length) len = this.targetText.length;
+        this.inputText = this.targetText.substring(0, len);
+        e.target.value = this.inputText;
+    },
+    sendMessage() {
+        if (this.step !== 1 || this.inputText.length === 0) return;
+        this.step = 2;
+        this.inputText = '';
+        setTimeout(() => {
+            this.step = 3;
             setTimeout(() => {
-                this.step = 3;
-            }, 500);
-        }
-    }"
-    x-init="document.addEventListener('keypress', (event) => {
-        if (event.key == 'Enter') {
-            finishSearch();
-        }
-    })"
->
+                this.step = 4;
+            }, 3000); // typing duration
+        }, 1000); // delay before typing
+    }
+}" @keydown.window.enter="sendMessage()" @click.window="if(step === 0) step = 1">
 
-    <div class="fixed inset-0 backdrop-blur-2xl bg-white/15 text-gray-900">
-
-        <!-- Search landing Image -->
-        <div x-show="step == 0" class="fixed flex justify-center items-center inset-0">
-            <img src="images/custom/sc5.09-search-landing.png" class="pt-24">
-        </div>
-
-        <!-- Results Image -->
-        <div x-show="action.image && step > 2" class="fixed inset-0" :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`" @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
-            <img :src="action.image" class="w-full h-auto">
-        </div>
-
-        <!-- Search suggestions -->
-        <div x-show="step == 1" class="p-4 mt-28" @click="finishSearch">
-            <template x-for="(title, index) in suggests" :key="index">
-                <div class="flex items-center py-3 gap-2 border-b border-gray-900/10">
-                    <img src="images/custom/sc5.09-search.svg" class="h-6.5 max-h-min" />
-                    <div class="flex-grow text-lg text-gray-700" x-text="title"></div>
-                    <img src="images/custom/sc5.09-link.svg" class="h-[32px] max-h-min" />
-                </div>
-            </template>
-        </div>
-
+    <!-- Invisible Reset Button -->
+    <div @click.stop="step = 0; inputText = ''" class="fixed top-0 left-0 w-20 h-20 z-50"></div>
+    <div
+        class="fixed inset-0 w-full p-4 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 align-center justify-center items-center flex">
+        <img src="images/custom/notification.png" class="w-max-[355px]">
     </div>
 
-    <!-- App Header overlay -->
-    <div>
-        <div class="fixed flex flex-col h-[120px] gap-1 py-1.5 se:py-2 px-4 left-0 right-0 top-0 bg-white/95 backdrop-blur-2xl border-b border-gray-900/15">
-            
-            <div class=" text-center pt-[44px] text-gray-900" x-text="action.title"></div>
-            <div class="flex">
-                <div class="flex items-center justify-start">
-                    <img src="images/custom/sc5.09-search.svg" />
+    <!-- Chat -->
+    <div x-show="step >= 1" style="display: none;" x-transition.opacity.duration.300ms
+        class="fixed left-0 right-0 bottom-0 px-5 py-4 se:py-2 flex items-center justify-center gap-1 select-none h-[100vh] bg-black/5 backdrop-blur-2xl">
+        <div x-show="step >= 1" style="display: none;" x-transition:enter="transition ease-out duration-300 transform"
+            x-transition:enter-start="opacity-0 translate-y-8 absolute"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="flex flex-col items-center bg-[#E8E8E8] w-full rounded-[14px] overflow-hidden cursor-default"
+            @click.stop="">
+            <!-- Header -->
+            <div class="w-full p-4 flex items-center justify-between border-b border-[#D6D6D6]">
+                <h1 class="text-[#1C1B1F] text-[22px] font-bold">Violet</h1> <img src="images/custom/icon-message.svg">
+            </div>
+            <!-- Messages -->
+            <div class="flex-grow p-4 gap-3 flex flex-col bg-white w-full">
+                <div
+                    class="gap-1 flex justify-start w-fit flex bg-[#E8E8E8] px-4 py-3 rounded-tl-[14px] rounded-tr-[14px] rounded-br-[14px] rounded-bl-[3px]">
+                    <span class="text-[#1C1C1E] text-[18px]">Something 2 show u 👀</span>
                 </div>
-                <div class="flex-grow relative">
-                    <div x-text="searchText" class="text-gray-900 text-lg font-medium py-1 px-3 h-9 terminal-line"></div>
-                    <input x-ref="focusField" :placeholder="placeholder" id="focusField" autofocus type="text" x-on:input="updateSearchText($event)" class="absolute text-lg left-3 right-0 bg-white/0 top-0 h-9 focus:outline-none text-black/0">
+
+                <div x-show="step >= 2" x-transition.opacity.duration.300ms style="display: none;"
+                    class="gap-1 flex ml-auto flex bg-[#00ABE1] px-4 py-3 rounded-tl-[14px] rounded-tr-[14px] rounded-bl-[14px] rounded-br-[3px]">
+                    <span class="text-[#FFFFFF] text-[18px]">Tomorrow?</span>
                 </div>
-                <div class="flex items-center justify-end">
-                    <img src="images/custom/sc5.09-camera.svg" class="h-7 w-7" />
+
+                <div x-show="step >= 3" style="display: none;" x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 scale-95 origin-bottom-left"
+                    x-transition:enter-end="opacity-100 scale-100 origin-bottom-left"
+                    class="relative flex w-max bg-[#E8E8E8] rounded-tl-[14px] rounded-tr-[14px] rounded-br-[14px] rounded-bl-[3px] overflow-hidden transition-all duration-[400ms] ease-[cubic-bezier(0.25,1,0.5,1)] min-w-[64px]"
+                    :class="step === 4 ? 'max-w-[350px]' : 'max-w-[64px]'">
+
+                    <!-- Text state -->
+                    <div class="flex items-center w-max px-4 py-3 transition-opacity duration-300 delay-150 opacity-0"
+                        :class="step === 4 ? '!opacity-100' : ''">
+                        <span class="text-[#1C1C1E] text-[18px] whitespace-nowrap">Best at night. In person.
+                            X</span>
+                    </div>
+
+                    <!-- Typing state -->
+                    <div class="absolute left-0 top-0 bottom-0 w-[64px] flex items-center justify-center transition-opacity duration-200"
+                        :class="step === 4 ? 'opacity-0' : 'opacity-100'">
+                        <div class="flex gap-1 items-center h-[12px]">
+                            <span
+                                class="w-[8px] h-[8px] bg-[#C2C2C6] rounded-full animate-[typing_1.4s_infinite_ease-in-out_both]"
+                                style="animation-delay: -0.32s;"></span>
+                            <span
+                                class="w-[8px] h-[8px] bg-[#C2C2C6] rounded-full animate-[typing_1.4s_infinite_ease-in-out_both]"
+                                style="animation-delay: -0.16s;"></span>
+                            <span
+                                class="w-[8px] h-[8px] bg-[#C2C2C6] rounded-full animate-[typing_1.4s_infinite_ease-in-out_both]"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
-    
+            <!-- Input -->
+            <div class="flex w-full justify-between border-t border-[#D6D6D6] p-4 bg-white">
+                <input type="text" placeholder="Message..." :value="inputText" @input="updateInput($event)"
+                    @keydown.enter="sendMessage()"
+                    class="flex-grow text-[#1C1C1E] text-[18px] placeholder:text-[#C8C8CF] focus:outline-none focus:ring-0 bg-transparent border-none">
+                <div class="gap-3 flex">
+                    <img src="images/custom/mic_divider.svg">
+                    <svg @click="sendMessage()" class="cursor-pointer" width="28" height="28" viewBox="0 0 28 28"
+                        fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M21.0003 1.87587C23.1119 3.09508 24.8684 4.84465 26.0961 6.95136C27.3237 9.05807 27.9798 11.4489 27.9995 13.8871C28.0192 16.3253 27.4018 18.7264 26.2084 20.8527C25.0149 22.9789 23.2868 24.7567 21.1952 26.0098C19.1036 27.263 16.7209 27.9481 14.2831 27.9975C11.8453 28.0468 9.43689 27.4586 7.29627 26.2911C5.15565 25.1236 3.35706 23.4173 2.07856 21.341C0.800057 19.2648 0.0859741 16.8907 0.00700025 14.4536L0 14L0.00700025 13.5464C0.0854055 11.1286 0.788977 8.7723 2.04912 6.70732C3.30926 4.64234 5.08298 2.93912 7.19734 1.76371C9.3117 0.588295 11.6945 -0.0191953 14.1136 0.00046235C16.5326 0.02012 18.9053 0.666254 21.0003 1.87587ZM14.0282 6.99994L13.8 7.01394L13.6796 7.03634L13.4808 7.09934L13.3226 7.17494L13.2246 7.23514L13.0916 7.33454L13.0104 7.41014L7.41029 13.0102L7.29409 13.1418C7.07651 13.4232 6.9742 13.7769 7.00793 14.131C7.04166 14.4851 7.20891 14.813 7.4757 15.0483C7.7425 15.2835 8.08883 15.4084 8.44437 15.3976C8.7999 15.3867 9.13797 15.2409 9.38992 14.9898L12.6002 11.7796V19.6001L12.61 19.7639C12.6521 20.1182 12.828 20.4431 13.1016 20.6721C13.3752 20.9012 13.726 21.0171 14.0822 20.9961C14.4384 20.9752 14.7732 20.8191 15.0182 20.5596C15.2632 20.3001 15.3998 19.9569 15.4002 19.6001V11.781L18.6104 14.9898L18.742 15.106C19.0234 15.3236 19.3771 15.4259 19.7312 15.3922C20.0853 15.3585 20.4133 15.1912 20.6485 14.9244C20.8838 14.6576 21.0086 14.3113 20.9978 13.9558C20.9869 13.6002 20.8411 13.2622 20.5901 13.0102L14.99 7.41014L14.8752 7.30794L14.7506 7.21834L14.5924 7.13154L14.479 7.08394L14.3208 7.03634L14.164 7.00834L14.0268 6.99994H14.0282Z"
+                            :fill="inputText.length > 0 ? '#1BBCFA' : '#DADADF'" style="transition: fill 200ms ease;" />
+                    </svg>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert" @click="settings('lockEnabled')? $store.actions.retract() : null">
-        <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
-        <span class="flex-1"></span>
-        <img src="images/icons/icon-battery.svg">
-        <img src="images/icons/icon-signal.svg">
-    </div>
 
 </div>
 
 <style>
+    @keyframes typing {
 
-    #cameraVideo {
-        transform: translateZ(0); /* Force hardware acceleration */
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-        will-change: transform; /* Hint to browser for optimization */
-    }
+        0%,
+        80%,
+        100% {
+            transform: translateY(0);
+        }
 
-    /* iOS Safari specific fix */
-    @supports (-webkit-touch-callout: none) {
-        #cameraVideo {
-            object-fit: cover !important;
+        40% {
+            transform: translateY(-4px);
         }
     }
 </style>
