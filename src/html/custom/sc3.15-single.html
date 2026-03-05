@@ -3,47 +3,348 @@
     JS framework: AlpineJS
     CSS: TailwindCSS
 -->
-<div
-    x-data="{ 
+<div x-data="{
         recording: 0,
         playing: 0,
         showMemo: false,
-    }"
->
+        currentView: 'list',
+        timerSeconds: 0,
+        timerInterval: null,
+        playbackPosition: 0,
+        playbackDuration: 45,
+        playbackCurrent: 0,
+        playbackInterval: null,
+
+        formatTime(seconds) {
+            const roundedSecs = Math.floor(seconds);
+            const mins = Math.floor(roundedSecs / 60);
+            const secs = roundedSecs % 60;
+            return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        },
+
+        toggleMemoList() {
+            if (this.currentView !== 'list') {
+                this.stopAllIntervals();
+                this.currentView = 'list';
+            }
+            this.showMemo = !this.showMemo;
+        },
+
+        startRecording() {
+            this.recording = 1;
+            this.timerSeconds = 0;
+            this.currentView = 'recording';
+            this.timerInterval = setInterval(() => {
+                this.timerSeconds++;
+            }, 1000);
+        },
+
+        stopRecording() {
+            this.recording = 0;
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+            this.playbackDuration = this.timerSeconds > 0 ? this.timerSeconds : 45;
+            this.showMemo = true;
+            this.currentView = 'list';
+        },
+
+        openPlayback() {
+            this.currentView = 'playback';
+            this.playbackPosition = 0;
+            this.playbackCurrent = 0;
+            this.playing = 0;
+        },
+
+        togglePlayback() {
+            if (this.playing) {
+                this.playing = 0;
+                clearInterval(this.playbackInterval);
+                this.playbackInterval = null;
+            } else {
+                this.playing = 1;
+                this.playbackInterval = setInterval(() => {
+                    if (this.playbackCurrent >= this.playbackDuration) {
+                        this.playing = 0;
+                        clearInterval(this.playbackInterval);
+                        this.playbackInterval = null;
+                        this.playbackCurrent = 0;
+                        this.playbackPosition = 0;
+                        return;
+                    }
+                    this.playbackCurrent += 0.05;
+                    this.playbackPosition = (this.playbackCurrent / this.playbackDuration) * 100;
+                }, 50);
+            }
+        },
+
+        seekTo(event) {
+            const bar = event.currentTarget;
+            const rect = bar.getBoundingClientRect();
+            const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+            const pos = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+            this.playbackPosition = pos;
+            this.playbackCurrent = (pos / 100) * this.playbackDuration;
+        },
+
+        backToList() {
+            this.playing = 0;
+            clearInterval(this.playbackInterval);
+            this.playbackInterval = null;
+            this.currentView = 'list';
+        },
+
+        stopAllIntervals() {
+            clearInterval(this.timerInterval);
+            clearInterval(this.playbackInterval);
+            this.timerInterval = null;
+            this.playbackInterval = null;
+            this.recording = 0;
+            this.playing = 0;
+        }
+    }">
 
     <div class="fixed inset-0 bg-[#EBF0F5] text-gray-900">
 
         <!-- Audio memo -->
-        <div x-show="showMemo" class="fixed flex justify-center items-center inset-0">
-            
+        <div x-show="true" class="fixed flex justify-center items-center inset-0">
+
+            <!-- Empty list state -->
+            <div x-show="currentView === 'list' && !showMemo" x-transition:enter="view-enter"
+                x-transition:enter-start="view-enter-from" x-transition:enter-end="view-enter-to"
+                x-transition:leave="view-leave" x-transition:leave-start="view-leave-from"
+                x-transition:leave-end="view-leave-to"
+                class="flex flex-col items-center justify-center gap-3 w-full h-full pb-20">
+                <div
+                    class="w-16 h-16 rounded-[14px] flex items-center justify-center text-gray-400 shadow-sm border border-[#C6D1DC]">
+                    <img src="../images/icons/icon-mic.svg" alt="Mic">
+                </div>
+                <div class="text-sm font-medium text-gray-400">No recordings yet</div>
+            </div>
+
+            <!-- Populated list state -->
+            <div x-show="currentView === 'list' && showMemo" x-transition:enter="view-enter"
+                x-transition:enter-start="view-enter-from" x-transition:enter-end="view-enter-to"
+                x-transition:leave="view-leave" x-transition:leave-start="view-leave-from"
+                x-transition:leave-end="view-leave-to"
+                class="fixed inset-0 pt-[110px] px-4 pb-[160px] overflow-y-auto z-[1]">
+                <div class="flex flex-col gap-3">
+                    <!-- Active Item -->
+                    <div class="bg-white rounded-[20px] p-4 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-[0.98] border-solid border-[1px] border-[#E0E9F3]"
+                        @click="openPlayback()">
+                        <div class="flex items-center gap-4">
+                            <div class="relative flex-shrink-0">
+                                <div
+                                    class="w-[52px] h-[52px] bg-white border border-gray-200 rounded-[12px] flex items-center justify-center text-gray-700">
+                                    <img src="../images/icons/icon-audio-line.svg" alt="Audio line">
+                                </div>
+                                <div
+                                    class="absolute -top-[2px] -left-[2px] w-3 h-3 bg-[#1BBCFA] rounded-full border-2 border-white">
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0 flex justify-between items-center">
+                                <div>
+                                    <div class="text-[16px] font-semibold text-gray-900 tracking-tight">New memo
+                                    </div>
+                                    <div class="text-[13px] text-gray-500 mt-0.5"
+                                        x-text="'Recording... ' + formatTime(timerSeconds)"></div>
+                                </div>
+                                <div class="text-xs font-regular text-gray-400">Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generic Item 1 -->
+                    <div
+                        class="bg-white rounded-[20px] p-4 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-[0.98] border-solid border-[1px] border-[#E0E9F3]">
+                        <div class="flex items-center gap-4">
+                            <div class="relative flex-shrink-0">
+                                <div
+                                    class="w-[52px] h-[52px] bg-white border border-gray-200 rounded-[12px] flex items-center justify-center text-gray-500">
+                                    <img src="../images/icons/icon-audio-line.svg" alt="Audio line">
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0 flex justify-between items-center">
+                                <div>
+                                    <div class="text-[16px] font-semibold text-gray-900 tracking-tight">Voice Note 1
+                                    </div>
+                                    <div class="text-[13px] text-gray-500 mt-0.5">02:14</div>
+                                </div>
+                                <div class="text-xs font-regular text-gray-400">Yesterday</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generic Item 2 -->
+                    <div
+                        class="bg-white rounded-[20px] p-4 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-[0.98] border-solid border-[1px] border-[#E0E9F3]">
+                        <div class="flex items-center gap-4">
+                            <div class="relative flex-shrink-0">
+                                <div
+                                    class="w-[52px] h-[52px] bg-white border border-gray-200 rounded-[12px] flex items-center justify-center text-gray-500">
+                                    <img src="../images/icons/icon-audio-line.svg" alt="Audio line">
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0 flex justify-between items-center">
+                                <div>
+                                    <div class="text-[16px] font-semibold text-gray-900 tracking-tight">Interview
+                                        Recording</div>
+                                    <div class="text-[13px] text-gray-500 mt-0.5">45:30</div>
+                                </div>
+                                <div class="text-xs font-regular text-gray-400">Sunday</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recording view -->
+            <div x-show="currentView === 'recording'" x-transition:enter="view-enter"
+                x-transition:enter-start="view-enter-from" x-transition:enter-end="view-enter-to"
+                x-transition:leave="view-leave" x-transition:leave-start="view-leave-from"
+                x-transition:leave-end="view-leave-to"
+                class="fixed inset-0 pt-[94px] pb-[130px] flex flex-col items-center justify-center gap-5 bg-[#EBF0F5] z-[5]">
+
+                <div
+                    class="w-full max-w-[270px] bg-white rounded-3xl p-7 relative border border-[#E0E9F3] gap-2 items-center justify-center flex flex-col">
+                    <div class="text-5xl font-light text-[#1C1B1F] tracking-wider tabular-nums"
+                        x-text="formatTime(timerSeconds)"></div>
+                    <div class="w-[70%] max-w-[280px] h-16 flex items-center justify-center gap-2.5 pb-0 px-4">
+                        <div class="waveform-bar rounded-full" style="--d: 0s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.15s; --a: wvB;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.3s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.1s; --a: wvB;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.25s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.05s; --a: wvB;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.2s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.35s; --a: wvB;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.12s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.28s; --a: wvB;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.2s; --a: wvA;"></div>
+                        <div class="waveform-bar rounded-full" style="--d: 0.05s; --a: wvB;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Playback view -->
+            <div x-show="currentView === 'playback'" x-transition:enter="view-enter"
+                x-transition:enter-start="view-enter-from" x-transition:enter-end="view-enter-to"
+                x-transition:leave="view-leave" x-transition:leave-start="view-leave-from"
+                x-transition:leave-end="view-leave-to"
+                class="fixed inset-0 flex items-center justify-center p-5 bg-[#EBF0F5] z-[15]">
+
+                <div
+                    class="w-full max-w-[100%] bg-white rounded-3xl p-6 shadow-[0_4px_24px_rgba(0,0,0,0.06)] relative border border-gray-100">
+                    <!-- Close button to dismiss card -->
+                    <button
+                        class="absolute -top-3 -right-3 w-8 h-8 bg-white border border-gray-200 text-gray-500 rounded-full shadow-sm flex items-center justify-center active:scale-95 transition-transform"
+                        @click="backToList()">
+                        <img src="../../images/icons/icon-close.svg" alt="Close">
+                    </button>
+
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="relative flex-shrink-0">
+                            <div
+                                class="w-[60px] h-[60px] bg-white border-[1.5px] border-gray-900/10 rounded-[14px] flex items-center justify-center text-gray-800 shadow-sm">
+                                <img src="../../images/icons/icon-audio-line.svg" alt="Audio line">
+                            </div>
+                            <div
+                                class="absolute -top-[2px] -left-[2px] w-[14px] h-[14px] bg-[#1BBCFA] rounded-full border-[2.5px] border-white">
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0 pt-1 flex flex-col">
+                            <div class="text-[17px] font-bold text-gray-900 tracking-tight">New memo</div>
+                            <div class="text-[15px] text-gray-500 mt-1 tabular-nums"
+                                x-text="'Recording... ' + formatTime(playbackCurrent) + ' / ' + formatTime(playbackDuration)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="relative w-full h-2.5 bg-gray-100 rounded-full cursor-pointer mb-6 overflow-hidden"
+                        @click="seekTo($event)">
+                        <div class="h-full bg-[#1BBCFA] rounded-full transition-[width] duration-75 ease-linear"
+                            :style="`width: ${playbackPosition}%`"></div>
+                    </div>
+
+                    <!-- Controls row -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex gap-3">
+                            <!-- Pause -->
+                            <button
+                                class="w-[48px] h-[48px] rounded-full text-white flex items-center justify-center active:scale-90 transition-all duration-300 shadow-sm"
+                                :class="playing ? 'bg-[#1BBCFA] scale-100' : 'bg-[#7EDBFF] scale-95'"
+                                @click="playing ? togglePlayback() : null">
+                                <img src="../../images/icons/icon-pause.svg" alt="Pause">
+                            </button>
+                            <!-- Play -->
+                            <button
+                                class="w-[48px] h-[48px] rounded-full text-white flex items-center justify-center active:scale-90 transition-all duration-300 shadow-sm"
+                                :class="!playing ? 'bg-[#1BBCFA] scale-100' : 'bg-[#7EDBFF] scale-95'"
+                                @click="!playing ? togglePlayback() : null">
+                                <img src="../../images/icons/icon-player.svg" alt="Play">
+                            </button>
+                            <!-- Speaker -->
+                            <button
+                                class="w-[48px] h-[48px] rounded-full bg-[#9DACBC] text-white flex items-center justify-center active:scale-90 transition-transform shadow-sm">
+                                <img src="../../images/icons/icon-sound.svg" alt="Sound">
+                            </button>
+                        </div>
+
+                        <!-- Delete -->
+                        <button
+                            class="w-[48px] h-[48px] rounded-xl border-[1.5px] border-red-500/80 text-red-500 flex items-center justify-center active:bg-red-50 transition-colors">
+                            <img src="../../images/icons/icon-delete.svg" width="20" height="20" alt="Delete">
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Record button dock - Always visible across states -->
+            <div
+                class="fixed bottom-0 left-0 right-0 z-20 bg-white border-t-[1px] border-[#CFD3D8] pt-4 pb-7 flex justify-center shadow-[0_-4px_32px_rgba(0,0,0,0.03)]">
+                <div class="flex items-center justify-center relative">
+                    <div class="w-20 h-20 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.42,0,0.58,1)]"
+                        :class="recording ? 'border-4 border-red-500/10 bg-red-100 shadow-[0_0_0_8px_rgba(220,38,38,0.05)]' : 'border-4 border-[#C6D1DC] bg-gray-300/10 hover:border-gray-400 active:border-gray-500 active:shadow-[0_0_0_8px_rgba(0,0,0,0.04)]'"
+                        @click="recording ? stopRecording() : startRecording()">
+                        <div class="bg-red-600 transition-all duration-300 ease-[cubic-bezier(0.42,0,0.58,1)]"
+                            :class="recording ? 'w-6 h-6 rounded-[6px] hover:scale-95' : 'w-[60px] h-[60px] rounded-full active:scale-90'">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </div>
 
     <!-- App Header overlay -->
     <div>
-        <div class="fixed flex items-end justify-between py-1.5 px-4 left-0 right-0 top-0 bg-gray-50/95 backdrop-blur-2xl border-b border-gray-900/10 h-[94px]">
+        <div
+            class="fixed flex items-end justify-between py-1.5 px-4 left-0 right-0 top-0 bg-gray-50/95 backdrop-blur-2xl border-b border-gray-900/10 h-[94px]">
             <div class="flex items-center justify-start">
                 <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#0194D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#1BBCFA" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
             </div>
 
             <div x-text="action.title" class="text-gray-900 text-lg font-medium"></div>
 
-            <div class="flex items-center justify-end">
+            <div class="flex items-center justify-end" @click="toggleMemoList()">
                 <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="14" cy="14" r="10.2" stroke="#0194D4" stroke-width="1.6"/>
-                    <circle cx="9" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="19" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="14" cy="14" r="1" fill="#0194D4"/>
+                    <circle cx="14" cy="14" r="10.2" stroke="#1BBCFA" stroke-width="1.6" />
+                    <circle cx="9" cy="14" r="1" fill="#1BBCFA" />
+                    <circle cx="19" cy="14" r="1" fill="#1BBCFA" />
+                    <circle cx="14" cy="14" r="1" fill="#1BBCFA" />
                 </svg>
             </div>
         </div>
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert" @click="settings('lockEnabled')? $store.actions.retract() : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert"
+        @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
@@ -53,5 +354,104 @@
 </div>
 
 <style>
+    .waveform-bar {
+        width: 5px;
+        min-height: 16px;
+        height: 6px;
+        flex-shrink: 0;
+        background: #F10404;
+        border-radius: 999px !important;
+        animation: var(--a) 0.8s ease-in-out var(--d) infinite alternate;
+    }
 
+    @keyframes wvA {
+        0% {
+            height: 12px;
+            border-radius: 9999px;
+        }
+
+        100% {
+            height: 38px;
+            border-radius: 9999px;
+        }
+    }
+
+    @keyframes wvB {
+        0% {
+            height: 16px;
+            border-radius: 9999px;
+        }
+
+        100% {
+            height: 28px;
+            border-radius: 9999px;
+        }
+    }
+
+    /* Alpine x-transition classes — not expressible via Tailwind directives */
+    .view-enter {
+        transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .view-enter-from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    .view-enter-to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .view-leave {
+        transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .view-leave-from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .view-leave-to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    /* Dock slide-up transition */
+    .dock-enter {
+        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dock-enter-from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    .dock-enter-to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dock-leave {
+        transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dock-leave-from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .dock-leave-to {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    /* Utility: tabular-nums (not in default Tailwind v3 utilities) */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
 </style>
