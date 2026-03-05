@@ -1,29 +1,27 @@
 // Example data
 const mock = {
     // Scene information
-    "title": "SC3.15", // The custom identifier
+    "title": "SC3.31", // The custom identifier
     "i18n": "en", // Interface language
     "mode": "light", // light or dark mode
     "init": "action", // initial position of the animation (lockscreen, sleep, first action)
     "lockscreenTime": false, // Display clock or battery graphic on lockscreen
-    "lockEnabled": true, // Enable return to lockscreen
+    "lockEnabled": false, // Enable return to lockscreen
+    "autoStart":true,
 
     // Main character ("owner")
-    "nickname":"Audio User",
+    "nickname":"Patience",
     "background":"images/default/wallpaper-2.jpg",
 
     "actions":[
         // Single Image Action
         {
             // App styles
-            "title": "Audio memo", // App header and title
-            
             "type": "single", // Picture and image action type
             "segment": "image", // Action subtype
             "custom": true,
             "id": "KjDtR1ODjVv2PpWKHrCY",
-            "interval": 0.1, // Time before action is triggered in seconds
-            
+            "interval": 0.1
             
         }
     ],

@@ -1,7 +1,7 @@
 <div id="notifications-container"
     x-data="{notif: Alpine.store('notifications'), i18n: $store.i18n}"
     :style="notif.responding? 'transition: backdrop-filter 0.4s ease-out':''"
-    class="notifications absolute flex flex-col items-center pt-11 se:pt-6 pb-2 px-2 gap-1.5 z-40 left-0 right-0 top-[50%] justify-center h-20 transition-all duration-300 ease-in-out"
+    class="notifications fixed flex flex-col items-center pt-11 se:pt-6 pb-2 px-2 gap-1.5 z-40 left-0 right-0 top-[50%] justify-center h-20 transition-all duration-300 ease-in-out"
     :class="{
         '!top-[0%] responding backdrop-blur-2xl h-full bg-white/15 dark:bg-black/15 !justify-center': notif.responding,
         '!top-[0%] no-lock !justify-start touch-none': !notif.lockscreen}"

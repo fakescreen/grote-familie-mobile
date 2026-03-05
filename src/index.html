@@ -80,7 +80,7 @@
         <template x-for="view in views" :key="view.id">
             <div 
                 :id="`view-${view.id}`"
-                class="fixed inset-0 overflow-hidden text-white bg-black transition-all ease-in-out duration-400" 
+                class="fixed inset-0 overflow-hidden text-white bg-black/0 transition-all ease-in-out duration-400" 
                 :class="transition(view.id)"
                 x-data="{action: view, i18n: $store.i18n, active: current.actionId}"
             ></div>
@@ -88,10 +88,10 @@
     </div>
 
     <!-- Notifications -->
-    <section x-show="Alpine.store('notifications').list.length > 0" id="notifications"></section>
+    <section x-show="Alpine.store('notifications').list.length > 0" id="notifications" ></section>
 
     <!-- Sleep -->
-    <div class="absolute inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 touch-none`" @click="wakeUp"></div>
+    <div class="fixed inset-0 z-40 bg-black transition-opacity" :class="sleep?`opacity-100`: `opacity-0 touch-none`" @click="wakeUp"></div>
 
 <style>
     
