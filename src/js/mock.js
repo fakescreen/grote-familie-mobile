@@ -1,7 +1,7 @@
 // Example data
 const mock = {
     // Scene information
-    "title": "SC3.31", // The custom identifier
+    "title": "SC4.16", // The custom identifier
     "i18n": "en", // Interface language
     "mode": "light", // light or dark mode
     "init": "action", // initial position of the animation (lockscreen, sleep, first action)
@@ -10,19 +10,21 @@ const mock = {
     "autoStart":true,
 
     // Main character ("owner")
-    "nickname":"Patience",
+    "nickname":"Jake",
     "background":"images/default/wallpaper-2.jpg",
 
     "actions":[
         // Single Image Action
         {
             // App styles
-            "type": "single", // Picture and image action type
-            "segment": "image", // Action subtype
+            "type": "app", // Picture and image action type
+            "segment": "messages", // Action subtype
             "custom": true,
             "id": "KjDtR1ODjVv2PpWKHrCY",
-            "interval": 0.1
-            
+            "interval": 0.1,
+
+            "opponent": "Jazz", // Antagonist callname
+            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544", // Antagonist Avatar
         }
     ],
     
@@ -35,32 +37,6 @@ const mock = {
     "sceneRef":"accounts/jonnydepony/productions/3krIIsh6fZ8Bjc2iWxRR/scenes/vGgX9YRHDQ6ky5qr0qUX",
     */
 };
-
-/* Data SC5.09
-{
-    "title": "SC5.09",
-    "i18n": "en",
-    "mode": "light",
-    "init": "lockscreen",
-    "lockscreenTime": false,
-    "lockEnabled": true,
-    "nickname":"Patience",
-    "background":"images/default/wallpaper-2.jpg",
-    "actions":[
-        {
-            "type": "single",
-            "segment": "image",
-            "custom": true,
-            "id": "KjDtR1ODjVv2PpWKHrCY",
-            "title": "Search",
-            "footer": "",
-            "theme": "",
-            "scrollable": true, // allow to scroll when image is larger than screen
-            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771867800873?alt=media&token=84904706-53cc-4f33-9108-980a87450c6f",
-        }
-    ]
-};
-*/
 
 /* 
 // Notification
@@ -226,4 +202,59 @@ const mock = {
         "clickable": true
     },
     
+*/
+
+// -- ARCHIVE --
+
+/* Data SC3.31
+{
+    // Scene information
+    "title": "SC3.31",
+    "i18n": "en",
+    "mode": "light",
+    "init": "action",
+    "lockscreenTime": false,
+    "lockEnabled": false,
+    "autoStart":true,
+    "nickname":"Patience",
+    "background":"images/default/wallpaper-2.jpg",
+
+    "actions":[
+        // Single Image Action
+        {
+            // App styles
+            "type": "single",
+            "segment": "image",
+            "custom": true,
+            "id": "KjDtR1ODjVv2PpWKHrCY",
+            "interval": 0.1
+            
+        }
+    ],
+};*/
+
+/* Data SC5.09
+{
+    "title": "SC5.09",
+    "i18n": "en",
+    "mode": "light",
+    "init": "lockscreen",
+    "lockscreenTime": false,
+    "lockEnabled": true,
+    "nickname":"Patience",
+    "background":"images/default/wallpaper-2.jpg",
+    "actions":[
+        {
+            "type": "single",
+            "segment": "image",
+            "custom": true,
+            "id": "KjDtR1ODjVv2PpWKHrCY",
+            "title": "Search",
+            "footer": "",
+            "theme": "",
+            "scrollable": true, // allow to scroll when image is larger than screen
+            "image": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2Fhappy-duck%2Fproductions%2F1HYlhH6aGeJGFEtdfhFY%2F1771867800873?alt=media&token=84904706-53cc-4f33-9108-980a87450c6f",
+        }
+    ]
+};
 */
