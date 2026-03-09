@@ -1,19 +1,21 @@
 class Single {
-    
+
     cameraStream = null;
     cameraActive = false;
-    
-    constructor(action) { 
+
+    constructor(action) {
         this.action = action;
 
-        if(action.segment == "camera") 
+        if (action.segment == "camera")
             sendOS({ camera: true });
     }
 
     update() {
 
-        if(this.action.initiate) {
-            this.initializeCamera();
+        if (this.action.initiate) {
+            if (this.action.segment === 'camera') {
+                this.initializeCamera();
+            }
             this.action.initiate = false;
         }
     }
@@ -21,8 +23,8 @@ class Single {
 
     initializeCamera() {
         const player = document.getElementById('cameraVideo');
-        if(!player) return;
-        
+        if (!player) return;
+
         const facingMode = this.action.frontfacing ? 'user' : 'environment';
 
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -30,7 +32,7 @@ class Single {
                 .then(stream => {
                     this.cameraStream = stream;
                     this.cameraActive = true;
-                    player.srcObject = stream;  
+                    player.srcObject = stream;
                 })
                 .catch(err => {
                     console.error('Camera access error:', err);
@@ -38,7 +40,7 @@ class Single {
                 });
         } else {
             alert('Your browser does not support camera access');
-        } 
+        }
     }
 
     stopCamera() {
@@ -51,7 +53,7 @@ class Single {
 
     captureImage() {
         if (!this.cameraActive) return null;
-        
+
         const video = document.getElementById('cameraVideo');
         const canvas = document.createElement('canvas');
         canvas.width = video.videoWidth;

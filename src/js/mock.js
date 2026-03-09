@@ -1,31 +1,45 @@
 // Example data
 const mock = {
     // Scene information
-    "title": "SC3.31", // The custom identifier
+    "title": "SC4.31", // The custom identifier
     "i18n": "en", // Interface language
     "mode": "light", // light or dark mode
     "init": "action", // initial position of the animation (lockscreen, sleep, first action)
     "lockscreenTime": false, // Display clock or battery graphic on lockscreen
     "lockEnabled": false, // Enable return to lockscreen
-    "autoStart":true,
+    "autoStart": true,
 
     // Main character ("owner")
-    "nickname":"Patience",
-    "background":"images/default/wallpaper-2.jpg",
+    "nickname": "Patience",
+    "background": "images/default/wallpaper-2.jpg",
 
-    "actions":[
-        // Single Image Action
+    "actions": [
+        // Single Image Action - Search Results
         {
-            // App styles
-            "type": "single", // Picture and image action type
-            "segment": "image", // Action subtype
+            "type": "single",
+            "segment": "image",
             "custom": true,
             "id": "KjDtR1ODjVv2PpWKHrCY",
-            "interval": 0.1
-            
+            "interval": 0.15,
+            "title": "Search",
+            "footer": "",
+            "theme": "",
+            "scrollable": true,
+            "image": "images/custom/result-benny.png"
+        },
+        // Single Image Action - Benny Profile
+        {
+            "type": "single",
+            "segment": "image",
+            "id": "bennyProfileAction",
+            "title": "",
+            "footer": "",
+            "theme": "",
+            "scrollable": true,
+            "image": "images/custom/benny-profile.png"
         }
     ],
-    
+
     /* Techncial data
     "autoStart":false,
     "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
