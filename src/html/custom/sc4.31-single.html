@@ -9,7 +9,7 @@
         placeholder: 'Search the web',
         predefinedText:'Benny Andez',
         suggests: [],
-        suggestList: ['Benny Andez', 'Benny Andez Facebook', 'Benny Andez Memorial', 'Benny Andez Died', 'Benny Andez 2023', 'Benny Andez Obituary', 'Benny Andez Age', 'Benny Andez Donation', 'Benny Andez News', 'Benny Andez Tribute', 'Benny Andez Photos', 'Benny Andez Charity', 'Benny Andez Fund', 'Benny Andez Profile', 'Benny Andez Suicide Charity'],
+        suggestList: ['Benny Andez', 'Benny Andez Framebook', 'Benny Andez Memorial', 'Benny Andesso', 'Benny Andez 2023', 'Benny Andez Obituary', 'Benny Andez Age', 'Benny Andez Donation', 'Benny Andez News', 'Benny Andez Tribute', 'Benny Andez Photos', 'Benny Andez Charity', 'Benny Andez Fund', 'Benny Andez Profile', 'Benny Andez Suicide Charity'],
         updateSearchText(event) {
             const len = event.target.value.length;
             this.step = len ? 1 : 0;
@@ -88,7 +88,7 @@
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert"
+    <div x-show="step < 4" class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert"
         @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="../../images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
