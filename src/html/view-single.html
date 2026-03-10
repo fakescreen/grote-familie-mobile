@@ -1,16 +1,13 @@
-
-<div
-    x-data="{ toggle: false, single: null }"
-    x-init="single = new Single(action);"
-    x-effect="single.update();"
->
+<div x-data="{ toggle: false, single: null }" x-init="single = new Single(action);" x-effect="single.update();">
 
     <div x-show="action.segment != 'camera'">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-center bg-no-repeat bg-gray-50 dark:bg-gray-950 placeholder"></div>
 
         <!-- Image -->
-        <div x-show="action.image" class="fixed inset-0" :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`" @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
+        <div x-show="action.image" class="fixed inset-0"
+            :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`"
+            @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
             <img :src="action.image" class="w-full h-auto">
         </div>
         <!--<span class="absolute inset-0" style="padding: 100px 20px;" x-text="action.image"></span>-->
@@ -18,83 +15,102 @@
 
     <!-- App Header overlay -->
     <div x-show="action.segment == 'image' && action.title">
-        <div class="fixed flex items-end justify-between py-1.5 se:py-2 px-4 left-0 right-0 top-0 se:h-20 bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-b border-gray-900/10 dark:border-white/10" :class="action.theme? 'h-[94px]':'h-[88px]'">
+        <div class="fixed flex items-end justify-between py-1.5 se:py-2 px-4 left-0 right-0 top-0 se:h-20 bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-b border-gray-900/10 dark:border-white/10"
+            :class="action.theme? 'h-[94px]':'h-[88px]'">
             <div class="flex items-center justify-start">
-                <svg x-show="action.theme!=''" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#0194D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg x-show="action.theme!=''" width="28" height="28" viewBox="0 0 28 28" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.5 7L10.5 14L17.5 21" stroke="#0194D4" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
                 </svg>
             </div>
-            <div class="text-gray-900 dark:text-gray-100" 
-                :class="{
+            <div class="text-gray-900 dark:text-gray-100" :class="{
                     'text-lg font-medium': action.theme != '',
-                }" 
-                x-text="action.title"></div>
+                }" x-text="action.title"></div>
             <div class="flex items-center justify-end">
-                <svg x-show="action.theme==='app'" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="14" cy="14" r="10.2" stroke="#0194D4" stroke-width="1.6"/>
-                    <circle cx="9" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="19" cy="14" r="1" fill="#0194D4"/>
-                    <circle cx="14" cy="14" r="1" fill="#0194D4"/>
+                <svg x-show="action.theme==='app'" width="28" height="28" viewBox="0 0 28 28" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="14" cy="14" r="10.2" stroke="#0194D4" stroke-width="1.6" />
+                    <circle cx="9" cy="14" r="1" fill="#0194D4" />
+                    <circle cx="19" cy="14" r="1" fill="#0194D4" />
+                    <circle cx="14" cy="14" r="1" fill="#0194D4" />
                 </svg>
-                <svg x-show="action.theme==='message'" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.75049 5.7505C6.82871 4.6446 8.11579 3.7638 9.53707 3.1592C10.9583 2.55459 12.4855 2.23822 14.03 2.22844C15.5745 2.21865 17.1056 2.51564 18.5344 3.10218C19.9632 3.68873 21.2614 4.55314 22.3535 5.64529C23.4457 6.73744 24.3101 8.03558 24.8966 9.4644C25.4832 10.8932 25.7802 12.4243 25.7704 13.9688C25.7606 15.5133 25.4442 17.0405 24.8396 18.4618C24.235 19.883 23.3542 21.1701 22.2483 22.2483C20.048 24.3735 17.1009 25.5494 14.042 25.5229C10.983 25.4963 8.05687 24.2693 5.89377 22.1062C3.73068 19.9431 2.50371 17.017 2.47713 13.958C2.45054 10.899 3.62648 7.95202 5.75166 5.75166L5.75049 5.7505ZM15.1667 10.5C15.1667 10.1906 15.0437 9.89383 14.8249 9.67504C14.6062 9.45625 14.3094 9.33333 14 9.33333C13.6906 9.33333 13.3938 9.45625 13.175 9.67504C12.9562 9.89383 12.8333 10.1906 12.8333 10.5V12.8333H10.5C10.1906 12.8333 9.89382 12.9562 9.67503 13.175C9.45624 13.3938 9.33332 13.6906 9.33332 14C9.33332 14.3094 9.45624 14.6062 9.67503 14.825C9.89382 15.0437 10.1906 15.1667 10.5 15.1667H12.8333V17.5C12.8333 17.8094 12.9562 18.1062 13.175 18.325C13.3938 18.5437 13.6906 18.6667 14 18.6667C14.3094 18.6667 14.6062 18.5437 14.8249 18.325C15.0437 18.1062 15.1667 17.8094 15.1667 17.5V15.1667H17.5C17.8094 15.1667 18.1062 15.0437 18.3249 14.825C18.5437 14.6062 18.6667 14.3094 18.6667 14C18.6667 13.6906 18.5437 13.3938 18.3249 13.175C18.1062 12.9562 17.8094 12.8333 17.5 12.8333H15.1667V10.5Z" fill="#0194D4"/>
+                <svg x-show="action.theme==='message'" width="28" height="28" viewBox="0 0 28 28" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M5.75049 5.7505C6.82871 4.6446 8.11579 3.7638 9.53707 3.1592C10.9583 2.55459 12.4855 2.23822 14.03 2.22844C15.5745 2.21865 17.1056 2.51564 18.5344 3.10218C19.9632 3.68873 21.2614 4.55314 22.3535 5.64529C23.4457 6.73744 24.3101 8.03558 24.8966 9.4644C25.4832 10.8932 25.7802 12.4243 25.7704 13.9688C25.7606 15.5133 25.4442 17.0405 24.8396 18.4618C24.235 19.883 23.3542 21.1701 22.2483 22.2483C20.048 24.3735 17.1009 25.5494 14.042 25.5229C10.983 25.4963 8.05687 24.2693 5.89377 22.1062C3.73068 19.9431 2.50371 17.017 2.47713 13.958C2.45054 10.899 3.62648 7.95202 5.75166 5.75166L5.75049 5.7505ZM15.1667 10.5C15.1667 10.1906 15.0437 9.89383 14.8249 9.67504C14.6062 9.45625 14.3094 9.33333 14 9.33333C13.6906 9.33333 13.3938 9.45625 13.175 9.67504C12.9562 9.89383 12.8333 10.1906 12.8333 10.5V12.8333H10.5C10.1906 12.8333 9.89382 12.9562 9.67503 13.175C9.45624 13.3938 9.33332 13.6906 9.33332 14C9.33332 14.3094 9.45624 14.6062 9.67503 14.825C9.89382 15.0437 10.1906 15.1667 10.5 15.1667H12.8333V17.5C12.8333 17.8094 12.9562 18.1062 13.175 18.325C13.3938 18.5437 13.6906 18.6667 14 18.6667C14.3094 18.6667 14.6062 18.5437 14.8249 18.325C15.0437 18.1062 15.1667 17.8094 15.1667 17.5V15.1667H17.5C17.8094 15.1667 18.1062 15.0437 18.3249 14.825C18.5437 14.6062 18.6667 14.3094 18.6667 14C18.6667 13.6906 18.5437 13.3938 18.3249 13.175C18.1062 12.9562 17.8094 12.8333 17.5 12.8333H15.1667V10.5Z"
+                        fill="#0194D4" />
                 </svg>
             </div>
         </div>
     </div>
 
     <!-- App Footer overlay -->
-    <div x-show="action.segment == 'image' && action.title && action.footer" 
-    class="fixed left-0 right-0 bottom-0 flex py-2.5 se:py-2.5 pl-4.5 pr-[96px] se:h-20 h-[86px] bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-t border-gray-900/10 dark:border-white/10">
+    <div x-show="action.segment == 'image' && action.title && action.footer"
+        class="fixed left-0 right-0 bottom-0 flex py-2.5 se:py-2.5 pl-4.5 pr-[96px] se:h-20 h-[86px] bg-gray-50/95 dark:bg-gray-950/95 backdrop-blur-2xl border-t border-gray-900/10 dark:border-white/10">
         <div class="flex-grow h-[42px] bg-[#DAE1E9] border border-[#BDC6D7] rounded-full"></div>
         <img src="images/views/single-footer-message.svg" class="absolute top-2.5 right-4.5" />
     </div>
 
     <!-- Camera View -->
     <div x-show="action.segment == 'camera'" class="fixed inset-0 bg-black">
-        <video x-show="$store.actions.source != 'controller'"
-            id="cameraVideo"
-            autoplay
-            playsinline
-            muted
-            class="h-full w-full object-cover"
-        ></video>
+        <video x-show="$store.actions.source != 'controller'" id="cameraVideo" autoplay playsinline muted
+            class="h-full w-full object-cover"></video>
 
         <!-- 3x3 Grid Overlay -->
-        <div class="absolute inset-0 flex flex-col transition-colors duration-75 ease-out" :class="{'bg-white/80': action.flash && toggle && action.mode != 'video'}">
+        <div class="absolute inset-0 flex flex-col transition-colors duration-75 ease-out"
+            :class="{'bg-white/80': action.flash && toggle && action.mode != 'video'}">
 
             <div class="h-[60px] bg-black/40 "></div>
-            
+
             <div class="flex flex-grow">
                 <div class="bg-black/40 flex-auto"></div>
-                <div class="w-[345px] mx-auto bg-top bg-no-repeat relative" style="background-image: url('images/views/camera-markers-top.svg')" @click="toggle = !toggle; if(action.mode != 'video') { setTimeout(() => { toggle = !toggle }, 100); }">
-                    <svg class="absolute bottom-0" width="345" height="106" viewBox="0 0 345 106" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M-1.50804e-06 71.5L0.999998 71.5L1 105L34.5 105L34.5 106L0 106L-1.50804e-06 71.5Z" fill="white" fill-opacity="0.6"/>
-                        <path d="M310.5 106L310.5 105L344 105L344 71.5L345 71.5L345 106L310.5 106Z" fill="white" fill-opacity="0.6"/>
-                        <circle class="transition-opacity duration-500" :class="!toggle? 'opacity-100': 'opacity-0'" cx="172" cy="39" r="38" fill="black" fill-opacity="0.12" stroke="white" stroke-width="2"/>
-                        <circle :class="action.mode == 'video'? `fill-[#F10404]`: `fill-white`" cx="172" cy="39" r="34"/>
+                <div class="w-[345px] mx-auto bg-top bg-no-repeat relative"
+                    style="background-image: url('images/views/camera-markers-top.svg')"
+                    @click="toggle = !toggle; if(action.mode != 'video') { setTimeout(() => { toggle = !toggle }, 100); }">
+                    <svg class="absolute bottom-0" width="345" height="106" viewBox="0 0 345 106" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="M-1.50804e-06 71.5L0.999998 71.5L1 105L34.5 105L34.5 106L0 106L-1.50804e-06 71.5Z"
+                            fill="white" fill-opacity="0.6" />
+                        <path d="M310.5 106L310.5 105L344 105L344 71.5L345 71.5L345 106L310.5 106Z" fill="white"
+                            fill-opacity="0.6" />
+                        <circle class="transition-opacity duration-500" :class="!toggle? 'opacity-100': 'opacity-0'"
+                            cx="172" cy="39" r="38" fill="black" fill-opacity="0.12" stroke="white" stroke-width="2" />
+                        <circle :class="action.mode == 'video'? `fill-[#F10404]`: `fill-white`" cx="172" cy="39"
+                            r="34" />
                         <g @click.stop="single.toggleCameraFacing()">
-                        <path d="M262.8 38.9999V34.4999C262.8 32.9882 263.401 31.5386 264.47 30.4696C265.539 29.4007 266.988 28.7997 268.5 28.7997H285.103L282.651 26.3485L282.569 26.2577C282.185 25.7864 282.212 25.0907 282.651 24.6513C283.091 24.2118 283.786 24.1845 284.258 24.5692L284.349 24.6513L288.849 29.1513L288.931 29.2421C289.29 29.6821 289.29 30.3177 288.931 30.7577L288.849 30.8485L284.349 35.3485C283.88 35.8171 283.12 35.8171 282.651 35.3485C282.183 34.8799 282.183 34.1199 282.651 33.6513L285.103 31.2001H268.5C267.625 31.2001 266.786 31.548 266.167 32.1669C265.548 32.7857 265.2 33.6247 265.2 34.4999V38.9999C265.2 39.6626 264.663 40.2001 264 40.2001C263.337 40.2001 262.8 39.6626 262.8 38.9999Z" fill="white"/>
-                        <path d="M267.651 42.6514C268.12 42.1827 268.88 42.1827 269.349 42.6514C269.817 43.12 269.817 43.88 269.349 44.3486L266.897 46.7998H283.5L283.664 46.7959C284.48 46.7553 285.253 46.4131 285.833 45.833C286.413 45.2529 286.755 44.4795 286.796 43.6641L286.8 43.5V39C286.8 38.3373 287.337 37.7998 288 37.7998C288.663 37.7998 289.2 38.3373 289.2 39V43.5L289.193 43.7822C289.124 45.1912 288.532 46.528 287.53 47.5303C286.528 48.5325 285.191 49.1236 283.782 49.1934L283.5 49.2002H266.897L269.349 51.6514L269.431 51.7422C269.815 52.2135 269.788 52.9092 269.349 53.3486C268.909 53.7881 268.213 53.8154 267.742 53.4307L267.651 53.3486L263.151 48.8486C262.683 48.38 262.683 47.62 263.151 47.1514L267.651 42.6514Z" fill="white"/>
+                            <path
+                                d="M262.8 38.9999V34.4999C262.8 32.9882 263.401 31.5386 264.47 30.4696C265.539 29.4007 266.988 28.7997 268.5 28.7997H285.103L282.651 26.3485L282.569 26.2577C282.185 25.7864 282.212 25.0907 282.651 24.6513C283.091 24.2118 283.786 24.1845 284.258 24.5692L284.349 24.6513L288.849 29.1513L288.931 29.2421C289.29 29.6821 289.29 30.3177 288.931 30.7577L288.849 30.8485L284.349 35.3485C283.88 35.8171 283.12 35.8171 282.651 35.3485C282.183 34.8799 282.183 34.1199 282.651 33.6513L285.103 31.2001H268.5C267.625 31.2001 266.786 31.548 266.167 32.1669C265.548 32.7857 265.2 33.6247 265.2 34.4999V38.9999C265.2 39.6626 264.663 40.2001 264 40.2001C263.337 40.2001 262.8 39.6626 262.8 38.9999Z"
+                                fill="white" />
+                            <path
+                                d="M267.651 42.6514C268.12 42.1827 268.88 42.1827 269.349 42.6514C269.817 43.12 269.817 43.88 269.349 44.3486L266.897 46.7998H283.5L283.664 46.7959C284.48 46.7553 285.253 46.4131 285.833 45.833C286.413 45.2529 286.755 44.4795 286.796 43.6641L286.8 43.5V39C286.8 38.3373 287.337 37.7998 288 37.7998C288.663 37.7998 289.2 38.3373 289.2 39V43.5L289.193 43.7822C289.124 45.1912 288.532 46.528 287.53 47.5303C286.528 48.5325 285.191 49.1236 283.782 49.1934L283.5 49.2002H266.897L269.349 51.6514L269.431 51.7422C269.815 52.2135 269.788 52.9092 269.349 53.3486C268.909 53.7881 268.213 53.8154 267.742 53.4307L267.651 53.3486L263.151 48.8486C262.683 48.38 262.683 47.62 263.151 47.1514L267.651 42.6514Z"
+                                fill="white" />
                         </g>
-                        <circle class="transition-opacity" :class="toggle && action.mode == 'video'? 'opacity-100': 'opacity-0'" cx="172" cy="39" r="37" fill="#F10404"/>
-                        <rect class="transition-opacity" :class="toggle && action.mode == 'video'? 'opacity-100': 'opacity-0'" x="160" y="27" width="24" height="24" rx="5" fill="white"/>
-                        
+                        <circle class="transition-opacity"
+                            :class="toggle && action.mode == 'video'? 'opacity-100': 'opacity-0'" cx="172" cy="39"
+                            r="37" fill="#F10404" />
+                        <rect class="transition-opacity"
+                            :class="toggle && action.mode == 'video'? 'opacity-100': 'opacity-0'" x="160" y="27"
+                            width="24" height="24" rx="5" fill="white" />
+
                     </svg>
                 </div>
                 <div class="bg-black/40 flex-auto"></div>
             </div>
-            
+
             <div class="h-[88px] bg-black/40 flex justify-center pt-2 text-white text-[22px]">
-                <div x-text="i18n.t(action.mode == 'video'? 'photo': 'timer')" class="opacity-20 w-24 text-center"></div>
+                <div x-text="i18n.t(action.mode == 'video'? 'photo': 'timer')" class="opacity-20 w-24 text-center">
+                </div>
                 <div x-text="i18n.t(action.mode == 'video'? 'video': 'photo')" class="w-24 text-center"></div>
-                <div x-text="i18n.t(action.mode == 'video'? 'timer': 'video')" class="opacity-20 w-24 text-center"></div>
+                <div x-text="i18n.t(action.mode == 'video'? 'timer': 'video')" class="opacity-20 w-24 text-center">
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Statusbar -->
-    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none" @click="settings('lockEnabled')? $store.actions.retract() : null">
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert"
+        @click="settings('lockEnabled')? $store.actions.retract() : null">
         <img x-show="settings('lockEnabled')" src="images/icons/icon-lockscreen.svg">
         <span class="flex-1"></span>
         <img src="images/icons/icon-battery.svg">
@@ -105,16 +121,18 @@
 
 <style>
     .placeholder {
-       background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI0IiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyNCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIG9wYWNpdHk9IjAuNCI+CjxwYXRoIGQ9Ik02MCAwQzg0Ljc2MDUgMCAxMDYuMDE3IDE0Ljk5OTYgMTE1LjE4MiAzNi40MDcyQzExMC4zMTUgMzMuMDAwNyAxMDQuMzkxIDMxIDk4IDMxQzgxLjQzMTUgMzEgNjggNDQuNDMxNSA2OCA2MUM2OCA3Ny41Njg1IDgxLjQzMTUgOTEgOTggOTFDMTAzLjgyNCA5MSAxMDkuMjU5IDg5LjMzNzggMTEzLjg2IDg2LjQ2NThDMTA0LjA4MSAxMDYuMzMgODMuNjM3MiAxMjAgNjAgMTIwQzI2Ljg2MzMgMTIwIDAgOTMuMTM2NyAwIDYwQzAgMjYuODYzMyAyNi44NjMzIDAgNjAgMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik02MCAxMjBDMjYuODYzMyAxMjAgMCA5My4xMzY3IDAgNjBDMCAyNi44NjMzIDI2Ljg2MzMgMCA2MCAwVjEyMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik05OCAzNUMxMTIuMzU5IDM1IDEyNCA0Ni42NDA2IDEyNCA2MUMxMjQgNzUuMzU5NCAxMTIuMzU5IDg3IDk4IDg3QzgzLjY0MDYgODcgNzIgNzUuMzU5NCA3MiA2MUM3MiA0Ni42NDA2IDgzLjY0MDYgMzUgOTggMzVaTTEwMCA2M0M5Ni4xMzQgNjMgOTMgNjYuMTM0IDkzIDcwQzkzIDczLjg2NiA5Ni4xMzQgNzcgMTAwIDc3QzEwMy44NjYgNzcgMTA3IDczLjg2NiAxMDcgNzBDMTA3IDY2LjEzNCAxMDMuODY2IDYzIDEwMCA2M1pNMTExIDYyQzEwOC43OTEgNjIgMTA3IDYzLjc5MDkgMTA3IDY2QzEwNyA2OC4yMDkxIDEwOC43OTEgNzAgMTExIDcwQzExMy4yMDkgNzAgMTE1IDY4LjIwOTEgMTE1IDY2QzExNSA2My43OTA5IDExMy4yMDkgNjIgMTExIDYyWk0xMDEgNDdDOTkuMzQzMSA0NyA5OCA0OC4zNDMxIDk4IDUwQzk4IDUxLjY1NjkgOTkuMzQzMSA1MyAxMDEgNTNDMTAyLjY1NyA1MyAxMDQgNTEuNjU2OSAxMDQgNTBDMTA0IDQ4LjM0MzEgMTAyLjY1NyA0NyAxMDEgNDdaIiBmaWxsPSIjOTk5OTk5IiBmaWxsLW9wYWNpdHk9IjAuMTUiLz4KPC9nPgo8L3N2Zz4K");
-       background-repeat: no-repeat;
-       background-position: center;
+        background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI0IiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyNCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIG9wYWNpdHk9IjAuNCI+CjxwYXRoIGQ9Ik02MCAwQzg0Ljc2MDUgMCAxMDYuMDE3IDE0Ljk5OTYgMTE1LjE4MiAzNi40MDcyQzExMC4zMTUgMzMuMDAwNyAxMDQuMzkxIDMxIDk4IDMxQzgxLjQzMTUgMzEgNjggNDQuNDMxNSA2OCA2MUM2OCA3Ny41Njg1IDgxLjQzMTUgOTEgOTggOTFDMTAzLjgyNCA5MSAxMDkuMjU5IDg5LjMzNzggMTEzLjg2IDg2LjQ2NThDMTA0LjA4MSAxMDYuMzMgODMuNjM3MiAxMjAgNjAgMTIwQzI2Ljg2MzMgMTIwIDAgOTMuMTM2NyAwIDYwQzAgMjYuODYzMyAyNi44NjMzIDAgNjAgMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik02MCAxMjBDMjYuODYzMyAxMjAgMCA5My4xMzY3IDAgNjBDMCAyNi44NjMzIDI2Ljg2MzMgMCA2MCAwVjEyMFoiIGZpbGw9IiM5OTk5OTkiIGZpbGwtb3BhY2l0eT0iMC4yIi8+CjxwYXRoIGQ9Ik05OCAzNUMxMTIuMzU5IDM1IDEyNCA0Ni42NDA2IDEyNCA2MUMxMjQgNzUuMzU5NCAxMTIuMzU5IDg3IDk4IDg3QzgzLjY0MDYgODcgNzIgNzUuMzU5NCA3MiA2MUM3MiA0Ni42NDA2IDgzLjY0MDYgMzUgOTggMzVaTTEwMCA2M0M5Ni4xMzQgNjMgOTMgNjYuMTM0IDkzIDcwQzkzIDczLjg2NiA5Ni4xMzQgNzcgMTAwIDc3QzEwMy44NjYgNzcgMTA3IDczLjg2NiAxMDcgNzBDMTA3IDY2LjEzNCAxMDMuODY2IDYzIDEwMCA2M1pNMTExIDYyQzEwOC43OTEgNjIgMTA3IDYzLjc5MDkgMTA3IDY2QzEwNyA2OC4yMDkxIDEwOC43OTEgNzAgMTExIDcwQzExMy4yMDkgNzAgMTE1IDY4LjIwOTEgMTE1IDY2QzExNSA2My43OTA5IDExMy4yMDkgNjIgMTExIDYyWk0xMDEgNDdDOTkuMzQzMSA0NyA5OCA0OC4zNDMxIDk4IDUwQzk4IDUxLjY1NjkgOTkuMzQzMSA1MyAxMDEgNTNDMTAyLjY1NyA1MyAxMDQgNTEuNjU2OSAxMDQgNTBDMTA0IDQ4LjM0MzEgMTAyLjY1NyA0NyAxMDEgNDdaIiBmaWxsPSIjOTk5OTk5IiBmaWxsLW9wYWNpdHk9IjAuMTUiLz4KPC9nPgo8L3N2Zz4K");
+        background-repeat: no-repeat;
+        background-position: center;
     }
 
     #cameraVideo {
-        transform: translateZ(0); /* Force hardware acceleration */
+        transform: translateZ(0);
+        /* Force hardware acceleration */
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
-        will-change: transform; /* Hint to browser for optimization */
+        will-change: transform;
+        /* Hint to browser for optimization */
     }
 
     /* iOS Safari specific fix */

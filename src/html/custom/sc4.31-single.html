@@ -1,0 +1,117 @@
+<!-- 
+    Data input: ./js/mock.js
+    JS framework: AlpineJS
+    CSS: TailwindCSS
+-->
+<div x-data="{ 
+        step: 0,
+        searchText: '',
+        placeholder: 'Search the web',
+        predefinedText:'Benny Andez',
+        suggests: [],
+        suggestList: ['Benny Andez', 'Benny Andez Facebook', 'Benny Andez Memorial', 'Benny Andez Died', 'Benny Andez 2023', 'Benny Andez Obituary', 'Benny Andez Age', 'Benny Andez Donation', 'Benny Andez News', 'Benny Andez Tribute', 'Benny Andez Photos', 'Benny Andez Charity', 'Benny Andez Fund', 'Benny Andez Profile', 'Benny Andez Suicide Charity'],
+        updateSearchText(event) {
+            const len = event.target.value.length;
+            this.step = len ? 1 : 0;
+            
+            const baseString = this.predefinedText.substring(0, len);
+            this.searchText = len ? baseString + '|' : '';
+
+            const filtered = this.suggestList.filter(item => item.toLowerCase().includes(baseString.toLowerCase()));
+            const maxVisible = Math.max(1, this.suggestList.length - Math.floor(len * 1.5));
+            this.suggests = filtered.slice(0, maxVisible);
+        },
+        finishSearch() {
+            this.searchText = this.predefinedText;
+            this.suggests = [];
+            this.step = 2;
+            this.$refs.focusField.blur();
+            setTimeout(() => {
+                this.step = 3;
+            }, 500);
+        }
+    }" @keydown.window.enter="finishSearch()">
+
+    <div class="fixed inset-0 bg-white text-gray-900">
+
+        <!-- Search landing Image -->
+        <div x-show="step == 0" class="fixed flex justify-center items-center inset-0">
+            <img src="../../images/custom/sc5.09-search-landing.png" class="pt-24">
+        </div>
+
+        <!-- Results Image -->
+        <div x-show="action.image && step > 2" class="fixed inset-0"
+            :class="action.scrollable? `overflow-y-auto overflow-x-hidden`: `overflow-hidden`"
+            @click="action.title? evaluateNextAction(action.id, ['external', 'special', 'contact', 'single']): null;">
+            <img :src="action.image" class="w-full h-auto">
+        </div>
+
+        <!-- Search suggestions -->
+        <div x-show="step == 1" class="absolute inset-0 pt-28 pb-10 overflow-y-auto bg-white" @click="finishSearch">
+            <div class="px-4">
+                <template x-for="(title, index) in suggests" :key="index">
+                    <div class="flex items-center py-3 gap-3 border-b border-gray-900/10"
+                        :class="index === 0 ? 'mt-[6px]' : ''">
+                        <img src="../../images/custom/sc5.09-search.svg" class="w-6 h-6 flex-shrink-0 opacity-50" />
+                        <div class="flex-grow text-lg text-gray-700" x-text="title"></div>
+                        <img src="../../images/custom/sc5.09-link.svg" class="w-8 h-8 flex-shrink-0 opacity-50" />
+                    </div>
+                </template>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- App Header overlay -->
+    <div x-show="action.title">
+        <div
+            class="fixed flex flex-col h-[120px] gap-1 py-1.5 se:py-2 px-4 left-0 right-0 top-0 bg-white/95 backdrop-blur-2xl border-b border-gray-900/15">
+
+            <div class=" text-center pt-[44px] text-gray-900" x-text="action.title"></div>
+            <div class="flex">
+                <div class="flex items-center justify-start">
+                    <img src="../../images/custom/sc5.09-search.svg" />
+                </div>
+                <div class="flex-grow relative">
+                    <div x-text="searchText" class="text-gray-900 text-lg font-medium py-1 px-3 h-9 terminal-line">
+                    </div>
+                    <input x-ref="focusField" :placeholder="placeholder" id="focusField" autofocus type="text"
+                        x-on:input="updateSearchText($event)"
+                        class="absolute text-lg left-3 right-0 bg-white/0 top-0 h-9 focus:outline-none text-black/0">
+                </div>
+                <div class="flex items-center justify-end">
+                    <img src="../../images/custom/sc5.09-camera.svg" class="h-7 w-7" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Statusbar -->
+    <div class="fixed left-0 right-0 top-0 px-5 py-4 se:py-2 flex items-center gap-1 justify-between select-none invert"
+        @click="settings('lockEnabled')? $store.actions.retract() : null">
+        <img x-show="settings('lockEnabled')" src="../../images/icons/icon-lockscreen.svg">
+        <span class="flex-1"></span>
+        <img src="../../images/icons/icon-battery.svg">
+        <img src="../../images/icons/icon-signal.svg">
+    </div>
+
+</div>
+
+<style>
+    #cameraVideo {
+        transform: translateZ(0);
+        /* Force hardware acceleration */
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        will-change: transform;
+        /* Hint to browser for optimization */
+    }
+
+    /* iOS Safari specific fix */
+    @supports (-webkit-touch-callout: none) {
+        #cameraVideo {
+            object-fit: cover !important;
+        }
+    }
+</style>

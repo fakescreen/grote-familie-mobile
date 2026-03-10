@@ -1,33 +1,45 @@
 // Example data
 const mock = {
     // Scene information
-    "title": "SC4.16", // The custom identifier
+    "title": "SC4.31", // The custom identifier
     "i18n": "en", // Interface language
     "mode": "light", // light or dark mode
     "init": "action", // initial position of the animation (lockscreen, sleep, first action)
     "lockscreenTime": false, // Display clock or battery graphic on lockscreen
     "lockEnabled": false, // Enable return to lockscreen
-    "autoStart":true,
+    "autoStart": true,
 
     // Main character ("owner")
-    "nickname":"Jake",
-    "background":"images/default/wallpaper-2.jpg",
+    "nickname": "Patience",
+    "background": "images/default/wallpaper-2.jpg",
 
-    "actions":[
-        // Single Image Action
+    "actions": [
+        // Single Image Action - Search Results
         {
-            // App styles
-            "type": "app", // Picture and image action type
-            "segment": "messages", // Action subtype
+            "type": "single",
+            "segment": "image",
             "custom": true,
             "id": "KjDtR1ODjVv2PpWKHrCY",
-            "interval": 0.1,
-
-            "opponent": "Jazz", // Antagonist callname
-            "avatar": "https://firebasestorage.googleapis.com/v0/b/prop-os.appspot.com/o/accounts%2F1%2Fkoenbetsens_a_profile_picture_in_instagram_of_a_young_adult_wit_9c6f1fa2-2f2e-43c0-9f74-e20352e64f76.png-1709999260244?alt=media&token=c682d996-b1cf-40a3-8b4a-447d7d140544", // Antagonist Avatar
+            "interval": 0.15,
+            "title": "Search",
+            "footer": "",
+            "theme": "",
+            "scrollable": true,
+            "image": "images/custom/result-benny.png"
+        },
+        // Single Image Action - Benny Profile
+        {
+            "type": "single",
+            "segment": "image",
+            "id": "bennyProfileAction",
+            "title": "",
+            "footer": "",
+            "theme": "",
+            "scrollable": true,
+            "image": "images/custom/benny-profile.png"
         }
     ],
-    
+
     /* Techncial data
     "autoStart":false,
     "deviceRef":"accounts/jonnydepony/devices/9AC87B64-8416-4032-88A3-ACE432C9E83B",
